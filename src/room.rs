@@ -118,14 +118,14 @@ pub fn setup(
         room.block([x as f32, 0.52, -4.47], [0.035, 0.84, 0.05], &palette.trim);
     }
     room.block([0.0, 0.035, 0.15], [4.6, 0.026, 4.0], &palette.rust);
-    room.block([0.0, 0.052, 0.15], [4.35, 0.012, 3.75], &palette.cream);
+    room.block([0.0, 0.052, 0.15], [4.35, 0.012, 3.75], &palette.rug_edge);
     room.block([0.0, 0.062, 0.15], [4.2, 0.01, 3.6], &palette.rust);
     for z in [-1.5, 1.8] {
         for i in 0..20 {
             room.block(
                 [-1.98 + i as f32 * 0.208, 0.07, z],
                 [0.10, 0.01, 0.07],
-                &palette.brass,
+                &palette.rug_edge,
             );
         }
     }
@@ -135,7 +135,7 @@ pub fn setup(
     room.block([-0.9, 2.16, -4.3], [2.42, 0.06, 0.1], &palette.brass);
     room.solid_block([-0.9, 1.12, -4.17], [2.9, 0.12, 0.42], &palette.wood);
     room.ellipsoid([-0.13, 2.7, -4.28], [0.19, 0.19, 0.04], &palette.cream);
-    details::curtains(&mut room, &palette.trim, &palette.brass);
+    details::curtains(&mut room, &palette.linen, &palette.brass);
     room.light(MOON_LIGHT.to_array(), [0.48, 0.63, 1.0], 1650.0, false);
     study_lighting::desktop(&mut room, &palette, &lighting);
     for leg in DESK_LEGS {
@@ -144,7 +144,7 @@ pub fn setup(
     for x in [-1.93, 0.33] {
         room.block([x, 0.12, -2.43], [0.135, 0.042, 0.135], &palette.brass);
     }
-    desk_drawer(&mut room, &palette.walnut, &palette.wood, &palette.brass);
+    desk_drawer(&mut room, &palette);
     room.block([-0.65, 1.023, -2.56], [0.47, 0.015, 0.34], &palette.cream);
     for i in 0..4 {
         room.block(
@@ -186,7 +186,7 @@ pub fn setup(
         &palette.brass,
         &palette.ink,
         &palette.wood,
-        &palette.rust,
+        &palette.binding,
     );
     details::panelling(&mut room, &palette.walnut, &palette.wood);
     room.model(

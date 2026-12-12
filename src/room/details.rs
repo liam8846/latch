@@ -17,6 +17,18 @@ pub(super) fn photograph(
     room.block([-4.38, 2.0, -1.0], [0.13, 1.26, 1.82], walnut);
     room.block([-4.29, 2.0, -1.0], [0.055, 1.15, 1.71], brass);
     room.block([-4.25, 2.0, -1.0], [0.04, 1.09, 1.65], paper);
+    for sign in [-1.0, 1.0] {
+        room.block(
+            [-4.235, 2.02 + sign * 0.493, -1.0],
+            [0.033, 0.016, 1.48],
+            walnut,
+        );
+        room.block(
+            [-4.235, 2.02, -1.0 + sign * 0.732],
+            [0.033, 0.972, 0.016],
+            walnut,
+        );
+    }
     let photo = room.materials.add(StandardMaterial {
         base_color_texture: Some(assets.load("artwork/seaside-station-memory.jpg")),
         perceptual_roughness: 0.95,
@@ -44,17 +56,37 @@ pub(super) fn keepsakes(
     wood: &Handle<StandardMaterial>,
     rust: &Handle<StandardMaterial>,
 ) {
-    let ceramic = room.material([0.73, 0.77, 0.67], 0.05);
-    let tea = room.material([0.09, 0.044, 0.023], 0.0);
-    let handle_mesh = room.meshes.add(Torus::new(0.033, 0.05));
+    let mut glaze = |color, roughness| {
+        room.materials.add(StandardMaterial {
+            base_color: color,
+            perceptual_roughness: roughness,
+            ..default()
+        })
+    };
+    let ceramic = glaze(Color::srgb(0.93, 0.89, 0.77), 0.23);
+    let cobalt = glaze(Color::srgb(0.09, 0.22, 0.35), 0.29);
+    let tea = glaze(Color::srgb(0.24, 0.095, 0.035), 0.12);
+    let lip = room.meshes.add(Torus::new(0.068, 0.076));
+    let handle_mesh = room.meshes.add(Torus::new(0.033, 0.044));
     for (x, z) in [(-1.52, -2.64), (-1.22, -3.12)] {
         room.cylinder([x, 1.025, z], 0.13, 0.017, &ceramic);
-        room.cylinder([x, 1.105, z], 0.075, 0.15, &ceramic);
-        room.cylinder([x, 1.182, z], 0.061, 0.006, &tea);
+        room.cylinder([x, 1.034, z], 0.117, 0.002, &cobalt);
+        room.cylinder([x, 1.036, z], 0.111, 0.003, &ceramic);
+        room.cylinder([x, 1.043, z], 0.054, 0.012, &ceramic);
+        room.cylinder([x, 1.113, z], 0.074, 0.128, &ceramic);
+        for y in [1.148, 1.158] {
+            room.cylinder([x, y, z], 0.075, 0.004, &cobalt);
+        }
+        room.cylinder([x, 1.178, z], 0.069, 0.003, &tea);
+        room.commands.spawn((
+            Mesh3d(lip.clone()),
+            MeshMaterial3d(ceramic.clone()),
+            Transform::from_xyz(x, 1.18, z),
+        ));
         room.commands.spawn((
             Mesh3d(handle_mesh.clone()),
             MeshMaterial3d(ceramic.clone()),
-            Transform::from_xyz(x + 0.085, 1.11, z)
+            Transform::from_xyz(x + 0.095, 1.11, z)
                 .with_rotation(Quat::from_rotation_x(std::f32::consts::FRAC_PI_2)),
         ));
     }

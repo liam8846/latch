@@ -66,7 +66,7 @@ fn shell(room: &mut Furnisher, palette: &Palette) {
         room.block([x, 0.17, 13.45], [width, 0.23, 0.08], &palette.walnut);
     }
     room.block([0.5, 0.032, 10.4], [2.4, 0.022, 4.4], &palette.rust);
-    room.block([0.5, 0.046, 10.4], [2.16, 0.01, 4.16], &palette.cream);
+    room.block([0.5, 0.046, 10.4], [2.16, 0.01, 4.16], &palette.rug_edge);
     room.block([0.5, 0.054, 10.4], [2.04, 0.008, 4.04], &palette.rust);
 }
 

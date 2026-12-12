@@ -68,12 +68,13 @@ pub(super) fn shelves(
 }
 
 /// 建立可沿 +Z 滑動的書桌抽屜，並在槽內放置可拿取的 2.2 公斤黃銅鎮紙。
-pub(super) fn desk_drawer(
-    room: &mut Furnisher,
-    walnut: &Handle<StandardMaterial>,
-    wood: &Handle<StandardMaterial>,
-    brass: &Handle<StandardMaterial>,
-) {
+pub(super) fn desk_drawer(room: &mut Furnisher, palette: &Palette) {
+    let Palette {
+        walnut,
+        wood,
+        brass,
+        ..
+    } = palette;
     let closed = Vec3::new(-1.45, 0.69, -2.86);
     let drawer = room
         .commands
@@ -117,8 +118,7 @@ pub(super) fn desk_drawer(
             .entity(drawer)
             .add_children(&[mount, rail, stile]);
     }
-    let felt = room.material([0.045, 0.11, 0.082], 0.0);
-    let lining = room.block([0.0, -0.119, 0.01], [0.62, 0.002, 0.82], &felt);
+    let lining = room.block([0.0, -0.119, 0.01], [0.62, 0.002, 0.82], &palette.linen);
     room.commands.entity(drawer).add_child(lining);
     let handle = room.block([0.0, 0.0, 0.495], [0.21, 0.025, 0.04], brass);
     room.commands

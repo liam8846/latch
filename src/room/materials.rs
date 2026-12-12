@@ -7,6 +7,9 @@ use bevy::{
 pub(super) struct Palette {
     pub(super) floor: Handle<StandardMaterial>,
     pub(super) wall: Handle<StandardMaterial>,
+    pub(super) linen: Handle<StandardMaterial>,
+    pub(super) binding: Handle<StandardMaterial>,
+    pub(super) rug_edge: Handle<StandardMaterial>,
     pub(super) trim: Handle<StandardMaterial>,
     pub(super) wood: Handle<StandardMaterial>,
     pub(super) walnut: Handle<StandardMaterial>,
@@ -33,7 +36,7 @@ fn tiled(assets: &AssetServer, path: &'static str, srgb: bool) -> Handle<Image> 
         .load(path)
 }
 
-/// 以 Poly Haven CC0 1K PBR 貼圖建立整間書房的統一材質表，不再使用純色或低解析雜訊。
+/// 以 Poly Haven CC0 貼圖建立共用材質，織物依實際覆蓋面積調整平鋪次數。
 pub(super) fn build(assets: &AssetServer, materials: &mut Assets<StandardMaterial>) -> Palette {
     let floor_arm = tiled(assets, "textures/old_wooden_floor_01/arm.jpg", false);
     let floor = materials.add(StandardMaterial {
@@ -82,24 +85,21 @@ pub(super) fn build(assets: &AssetServer, materials: &mut Assets<StandardMateria
 
     let fabric_arm = tiled(assets, "textures/fabric_pattern_05/arm.jpg", false);
     let fabric_nor = tiled(assets, "textures/fabric_pattern_05/nor_gl.jpg", false);
-    let trim = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.06, 0.14, 0.14),
-        normal_map_texture: Some(fabric_nor.clone()),
-        metallic_roughness_texture: Some(fabric_arm.clone()),
-        occlusion_texture: Some(fabric_arm.clone()),
-        perceptual_roughness: 0.94,
-        uv_transform: Affine2::from_scale(Vec2::splat(2.5)),
-        ..default()
-    });
-    let rust = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.42, 0.16, 0.10),
-        normal_map_texture: Some(fabric_nor),
-        metallic_roughness_texture: Some(fabric_arm.clone()),
-        occlusion_texture: Some(fabric_arm),
-        perceptual_roughness: 0.92,
-        uv_transform: Affine2::from_scale(Vec2::splat(3.5)),
-        ..default()
-    });
+    let mut cloth = |color, scale| {
+        materials.add(StandardMaterial {
+            base_color: color,
+            normal_map_texture: Some(fabric_nor.clone()),
+            metallic_roughness_texture: Some(fabric_arm.clone()),
+            occlusion_texture: Some(fabric_arm.clone()),
+            perceptual_roughness: 0.96,
+            uv_transform: Affine2::from_scale(scale),
+            ..default()
+        })
+    };
+    let linen = cloth(Color::srgb(0.13, 0.23, 0.26), Vec2::new(1.0, 2.4));
+    let binding = cloth(Color::srgb(0.48, 0.18, 0.10), Vec2::new(0.65, 0.44));
+    let rug_edge = cloth(Color::srgb(0.68, 0.52, 0.33), Vec2::splat(4.0));
+    let rust = cloth(Color::srgb(0.41, 0.16, 0.12), Vec2::splat(4.0));
 
     let wood_arm = tiled(assets, "textures/american_walnut_veneer/arm.jpg", false);
     let wood = materials.add(StandardMaterial {
@@ -124,6 +124,15 @@ pub(super) fn build(assets: &AssetServer, materials: &mut Assets<StandardMateria
     let walnut_arm = tiled(assets, "textures/dark_wood/arm.jpg", false);
     let walnut_diff = tiled(assets, "textures/dark_wood/diffuse.jpg", true);
     let walnut_nor = tiled(assets, "textures/dark_wood/nor_gl.jpg", false);
+    let trim = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.19, 0.31, 0.30),
+        base_color_texture: Some(walnut_diff.clone()),
+        normal_map_texture: Some(walnut_nor.clone()),
+        metallic_roughness_texture: Some(walnut_arm.clone()),
+        occlusion_texture: Some(walnut_arm.clone()),
+        perceptual_roughness: 0.74,
+        ..default()
+    });
     let walnut = materials.add(StandardMaterial {
         base_color: Color::srgb(0.84, 0.76, 0.70),
         base_color_texture: Some(walnut_diff.clone()),
@@ -180,6 +189,9 @@ pub(super) fn build(assets: &AssetServer, materials: &mut Assets<StandardMateria
         floor,
         wall,
         trim,
+        linen,
+        binding,
+        rug_edge,
         wood,
         walnut,
         brass,

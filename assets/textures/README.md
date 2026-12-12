@@ -7,6 +7,6 @@
 | `old_wooden_floor_01` | Old Wooden Floor 01 | Charlotte Baglioni, Dario Barresi | CC0 1.0 | https://polyhaven.com/a/old_wooden_floor_01 | 書房實木地板 |
 | `painted_plaster_wall` | Painted Plaster Wall | Amal Kumar | CC0 1.0 | https://polyhaven.com/a/painted_plaster_wall | 書房粉刷牆面與紙面基底 |
 | `american_walnut_veneer` | American Walnut Veneer | Jenelle van Heerden | CC0 1.0 | https://polyhaven.com/a/american_walnut_veneer | 書桌面、房門、抽屜面板與窗台 |
-| `dark_wood` | Dark Wood | Dario Barresi, Dimitrios Savva, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/dark_wood | 深色胡桃木書架、護牆板、桌腳與門套 |
-| `fabric_pattern_05` | Fabric Pattern 05 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/fabric_pattern_05 | 地毯、窗簾與布面細節 |
+| `dark_wood` | Dark Wood | Dario Barresi, Dimitrios Savva, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/dark_wood | 深色胡桃木書架、護牆板、桌腳、門套及染色木飾條 |
+| `fabric_pattern_05` | Fabric Pattern 05 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/fabric_pattern_05 | 赤褐地毯、沙金織邊、藍綠窗簾與抽屜內襯、布面精裝書（僅使用法線和 ARM，顏色由材質指定） |
 | `metal_plate_02` | Metal Plate 02 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/metal_plate_02 | 保險箱鋼板、黃銅飾條、配重托盤與連桿 |
