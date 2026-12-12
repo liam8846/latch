@@ -102,7 +102,10 @@ pub fn move_player(
             break;
         };
         let origin = transform.translation + Vec3::Y * BODY_Y_OFFSET;
-        let config = ShapeCastConfig::from_max_distance(distance + COLLISION_SKIN);
+        let config = ShapeCastConfig {
+            ignore_origin_penetration: true,
+            ..ShapeCastConfig::from_max_distance(distance + COLLISION_SKIN)
+        };
         let Some(hit) =
             spatial.cast_shape(shape, origin, Quat::IDENTITY, direction, &config, &filter)
         else {
@@ -141,5 +144,34 @@ pub fn move_player(
         session.progress.apply(Action::Leave);
         session.screen = Screen::Won;
         session.notify(MessageKey::Escaped, SoundCue::Win);
+    }
+}
+
+/// 依世界座標（公尺）限制書桌抽屜往 +Z 的開啟行程，保留玩家膠囊體與面板的間隙。
+pub fn drawer_limit(player: Vec3, closed: Vec3, travel: f32) -> f32 {
+    let offset = player - closed;
+    let clearance = PLAYER_RADIUS + COLLISION_SKIN;
+    let lateral = (offset.x.abs() - 0.355).max(0.0);
+    if lateral >= clearance || offset.z <= 0.0 {
+        return 1.0;
+    }
+    let depth = (clearance * clearance - lateral * lateral).sqrt();
+    ((offset.z - 0.47 - depth) / travel).clamp(0.0, 1.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn opening_drawer_stops_before_player_and_resumes_when_clear() {
+        let center = Vec3::new(-1.45, 0.69, -2.86);
+        let player = Vec3::new(-1.48, 1.65, -1.59);
+        let limit = drawer_limit(player, center, 0.58);
+        assert!((limit - 0.54 / 0.58).abs() < 1e-5);
+        assert_eq!(drawer_limit(player + Vec3::Z, center, 0.58), 1.0);
+        assert_eq!(drawer_limit(player + Vec3::X, center, 0.58), 1.0);
+        assert_eq!(drawer_limit(center + Vec3::Z * 0.72, center, 0.58), 0.0);
+        assert_eq!(drawer_limit(center - Vec3::Z, center, 0.58), 1.0);
     }
 }

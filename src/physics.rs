@@ -224,16 +224,30 @@ pub fn drop_held(commands: &mut Commands, held: &mut HeldProp, props: &mut PropC
     }
 }
 
+type DrawerObserver = (With<Player>, Without<Drawer>, Without<Grabbable>);
+
 /// 以時間步長平滑滑動書桌抽屜，並同步帶動停留在抽屜槽內的未持有道具。
 pub fn animate_drawers(
     time: Res<Time>,
     held: Res<HeldProp>,
+    camera: Query<&Transform, DrawerObserver>,
     mut drawers: Query<(&mut Drawer, &mut Transform, &mut Position), Without<Grabbable>>,
     mut props: Query<(Entity, &mut Transform, &mut Position), With<Grabbable>>,
 ) {
     let dt = time.delta_secs().min(0.1);
     for (mut drawer, mut transform, mut position) in &mut drawers {
-        let target = if drawer.open { 1.0 } else { 0.0 };
+        let target = if drawer.open {
+            camera.single().map_or(1.0, |player| {
+                crate::player::drawer_limit(
+                    player.translation,
+                    drawer.closed_position,
+                    drawer.open_offset.z,
+                )
+                .max(drawer.progress)
+            })
+        } else {
+            0.0
+        };
         if (target - drawer.progress).abs() < 1e-4 {
             continue;
         }
