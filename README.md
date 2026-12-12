@@ -42,7 +42,7 @@ Linux 建置腳本使用固定 Rust `1.99.1` 與官方預編譯 `wasm-bindgen 0.
 | 環顧 | 滑鼠，或方向鍵 |
 | 互動 | 對準物件後按 E，或點擊畫面互動按鈕 |
 | 暫停、解除滑鼠鎖定 | Esc |
-| 請求提示 | Esc 開啟暫停選單，先看觀察方向，再自行決定是否索取第二層線索。繼續後收起提示。 |
+| 請求提示 | Esc 開啟暫停選單，先看觀察方向，再自行決定是否索取第二層線索。繼續後收起提示，手中的道具會保留。 |
 | 繼續 | 暫停畫面的「繼續探索」 |
 | 岸閘發報器 | 點擊燈鍵輸入，填滿後發報。可撤回一拍，展開信尾和時刻表重讀。 |
 | 結局短片 | 穿過岸閘後自動播放約 13 秒。Esc 暫停，可跳過，片尾可重播或重新開始。 |
@@ -76,4 +76,15 @@ cargo check --target wasm32-unknown-unknown --bin latch
 ./scripts/build-web.ps1
 ```
 
-原生 `cargo run` 僅供場景開發檢查；雙語介面與音效以網頁為交付平台。閱讀狀態統一為 `Screen::Inspect(Exhibit)`；只有 `Letter + SafeOpen` 能領取鑰匙，之後可重讀信。新增守衛與樂譜時間邊界測試；互動、實際聲音與畫面仍須在瀏覽器驗證。核心測試涵蓋完整流程、錯誤密碼、錯誤順序、重複動作、重新開始與外部密碼輸入邊界。翻譯測試驗證兩語 key 一致、完整資源可格式化、變數、英文複數、缺漏回退與錯誤回報。尚未量測 branch coverage，不宣稱達成 95%。目前沒有存檔、後端或手機觸控移動。
+原生 `cargo run` 僅供場景開發檢查。雙語介面、音效與畫面以瀏覽器驗收。核心測試涵蓋三關流程、錯誤密碼、錯序重設、持物暫停、光路、發報修正與短片控制。翻譯測試檢查兩語訊息、變數、英文複數、缺漏回退與錯誤回報。目前沒有存檔、後端或手機觸控移動。
+
+### 核心分支覆蓋率
+
+安裝 Rust nightly、該工具鏈的 `llvm-tools-preview` 及 `cargo-llvm-cov` 後，在專案根目錄執行。請用同一份原始碼產生及讀取報表。
+
+```powershell
+cargo +nightly llvm-cov --locked --branch --lib --bin latch --json --output-path target/latch-coverage.json
+./scripts/report-core-coverage.ps1 -CoveragePath target/latch-coverage.json | Format-Table
+```
+
+2026-12-12 使用 Windows x86_64、Rust 1.102.0-nightly、cargo-llvm-cov 0.9.1 與未最佳化的測試建置量測。五個核心檔案的可量測分支合計 185／190（97.37%）。報表依原始碼位置合併程式庫與執行檔的重複計數，排除測試區塊。尚未覆蓋的五個結果分布在 `interaction.rs` 與 `physics.rs`，可由報表的 Missing 欄定位。編譯器未對所有 `match` 分支提供計數，數值也不涵蓋 WASM 專屬介面或渲染。
