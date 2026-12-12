@@ -22,7 +22,7 @@ impl MusicScene {
         match session.screen {
             Screen::Intro | Screen::Paused => Self::Silent,
             Screen::Inspect(_) | Screen::Safe | Screen::Relay => Self::Reading,
-            Screen::Won => Self::Departure,
+            Screen::Ending | Screen::Won => Self::Departure,
             Screen::Playing
                 if session.progress == Progress::KeyHeld || session.progress.door_is_open() =>
             {

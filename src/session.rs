@@ -24,6 +24,7 @@ pub enum Screen {
     Inspect(Exhibit),
     Safe,
     Relay,
+    Ending,
     Won,
 }
 
@@ -37,6 +38,7 @@ impl Screen {
             Self::Inspect(_) => "inspect",
             Self::Relay => "relay",
             Self::Safe => "safe",
+            Self::Ending => "ending",
             Self::Won => "won",
         }
     }
@@ -93,6 +95,8 @@ impl Session {
 pub enum UiCommand {
     Begin,
     Resume,
+    SkipEnding,
+    ReplayEnding,
     Close,
     Pause,
     Restart,

@@ -68,6 +68,9 @@ pub fn bind(
         ("relay-blue", UiCommand::Pulse(Signal::Blue), false),
         ("relay-undo", UiCommand::UndoPulse, false),
         ("relay-send", UiCommand::Transmit, false),
+        ("skip-ending", UiCommand::SkipEnding, false),
+        ("replay-ending", UiCommand::ReplayEnding, false),
+        ("ending-resume", UiCommand::Resume, false),
         ("begin", UiCommand::Begin, true),
         ("resume", UiCommand::Resume, true),
         ("restart-paused", UiCommand::Restart, true),
@@ -92,6 +95,9 @@ pub fn bind(
                     Signal::Amber => SoundCue::Tap,
                     Signal::Blue => SoundCue::Chime,
                 });
+            }
+            if id == "ending-resume" || command == UiCommand::ReplayEnding {
+                audio.borrow_mut().unlock();
             }
             if command == UiCommand::Pause {
                 audio.borrow_mut().silence();
@@ -304,7 +310,12 @@ fn request_lock(canvas: &HtmlElement) {
 fn trap_focus(document: &Document, screen: Screen, key: &KeyboardEvent) {
     if !matches!(
         screen,
-        Screen::Paused | Screen::Inspect(_) | Screen::Safe | Screen::Relay | Screen::Won
+        Screen::Paused
+            | Screen::Inspect(_)
+            | Screen::Safe
+            | Screen::Relay
+            | Screen::Ending
+            | Screen::Won
     ) {
         return;
     }

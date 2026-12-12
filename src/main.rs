@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 mod bridge;
+mod ending;
 mod interaction;
 mod physics;
 mod player;
@@ -27,6 +28,7 @@ fn main() {
             affects_lightmapped_meshes: false,
         })
         .init_resource::<Session>()
+        .init_resource::<ending::Film>()
         .init_resource::<session::UiCommands>()
         .init_resource::<interaction::Focus>()
         .init_resource::<physics::HeldProp>()
@@ -64,6 +66,8 @@ fn main() {
                 room::animate,
                 room::lightmaps::update_room_lightmaps,
                 room::signal::show_signals,
+                ending::prepare,
+                ending::play,
                 bridge::publish,
             )
                 .chain(),

@@ -142,7 +142,7 @@ pub fn move_player(
     }
     if session.progress.signal_gate_is_open() && transform.translation.z > EXIT_Z {
         session.progress.apply(Action::Leave);
-        session.screen = Screen::Won;
+        session.screen = Screen::Ending;
         session.notify(MessageKey::Escaped, SoundCue::Win);
     }
 }

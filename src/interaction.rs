@@ -236,6 +236,16 @@ pub fn act(
             UiCommand::Pause if !matches!(session.screen, Screen::Intro | Screen::Won) => {
                 session.screen = Screen::Paused;
             }
+            UiCommand::SkipEnding if session.screen == Screen::Ending => {
+                session.screen = Screen::Won
+            }
+            UiCommand::ReplayEnding if session.screen == Screen::Won => {
+                session.screen = Screen::Ending;
+                session.notify(MessageKey::Escaped, SoundCue::Win);
+            }
+            UiCommand::Resume if session.progress == Progress::Escaped => {
+                session.screen = Screen::Ending
+            }
             UiCommand::Begin | UiCommand::Resume | UiCommand::Close => {
                 session.screen = Screen::Playing;
             }

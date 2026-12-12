@@ -40,7 +40,7 @@
       <div class="intro-controls"><span><kbd>WASD</kbd> <span data-l10n="move">移動</span></span><span><kbd data-l10n="mouse">滑鼠</kbd> <span data-l10n="look">環顧</span></span><span><kbd>E</kbd> <span data-l10n="interact">互動</span></span></div>
       <p class="alternate" data-l10n="alternate-controls">也可用方向鍵環顧；Esc 隨時暫停。</p>
     </section>
-    <section id="paused" class="dialog panel" hidden role="dialog" aria-modal="true" aria-labelledby="pause-title"><span class="eyebrow" data-l10n="pause-eyebrow">TAKE YOUR TIME</span><h2 id="pause-title" data-l10n="pause-title">書房，等你回來。</h2><p id="hint-text" role="status" aria-live="polite"></p><button id="request-hint" class="secondary">請求提示</button><button id="resume" class="primary"><span data-l10n="resume">繼續探索</span> <span>↗</span></button><button id="restart-paused" class="secondary" data-l10n="restart">重新開始</button></section>
+    <section id="paused" class="dialog panel" hidden role="dialog" aria-modal="true" aria-labelledby="pause-title"><span class="eyebrow" data-l10n="pause-eyebrow">TAKE YOUR TIME</span><h2 id="pause-title" data-l10n="pause-title">書房，等你回來。</h2><p id="hint-text" role="status" aria-live="polite"></p><button id="request-hint" class="secondary">請求提示</button><button id="ending-resume" class="primary" hidden data-l10n="ending-resume"></button><button id="resume" class="primary"><span data-l10n="resume">繼續探索</span> <span>↗</span></button><button id="restart-paused" class="secondary" data-l10n="restart">重新開始</button></section>
     <section id="inspect" class="dialog note-paper" hidden role="dialog" aria-modal="true" aria-labelledby="inspect-title">
       <span id="inspect-eyebrow" class="eyebrow"></span><button id="close-inspect" class="close" data-l10n-aria="inspect-close" aria-label="收起">×</button>
       <h2 id="inspect-title"></h2><img id="inspect-image" src="assets/artwork/seaside-station-memory.jpg" alt="" hidden>
@@ -68,9 +68,12 @@
       <details id="relay-letter"><summary data-l10n="letter-eyebrow"></summary><p class="multiline" data-l10n="letter-caption"></p></details>
       <details id="relay-table"><summary data-l10n="timetable-title"></summary><p class="multiline" data-l10n="timetable-copy"></p></details>
     </section>
-    <section id="won" class="dialog panel win-panel" hidden role="dialog" aria-modal="true" aria-labelledby="win-title"><span class="eyebrow" data-l10n="win-eyebrow">CHAPTER COMPLETE</span><div class="win-symbol">⌑</div><h2 id="win-title" class="multiline" data-l10n="win-title">有些門，
-為記得的人而開。</h2><p class="multiline" data-l10n="win-copy">你離開了午夜書房。
-而那盞燈，會替下一個人留下。</p><a id="visit-github" href="https://github.com/liam8846" class="primary"><span data-l10n="win-github">前往 GitHub</span> <span>↗</span></a><button id="restart-won" class="secondary" data-l10n="win-restart">再回書房</button><small data-l10n="win-footer">LATCH · 第一章完</small></section>
+    <section id="ending" hidden><button id="skip-ending" class="quiet" data-l10n="skip-ending"></button></section>
+    <section id="won" hidden role="dialog" aria-modal="true" aria-label="Latch">
+      <button id="replay-ending" data-l10n="replay-ending"></button>
+      <button id="restart-won" data-l10n="win-restart"></button>
+      <a id="visit-github" href="https://github.com/liam8846" data-l10n="win-github"></a>
+    </section>
     <footer class="edition">LATCH <span>／</span> <span class="edition-copy" data-l10n="edition">AN ORIGINAL ROOM</span> <span>·</span> 2026</footer>
   </div>
   <script type="module" src="bootstrap.js"></script>

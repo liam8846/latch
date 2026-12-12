@@ -61,14 +61,11 @@ safe-copy = Enter the safe's four-digit code.
 code-label = Four-digit code
 safe-hint = Enter the four-digit code.
 safe-submit = Turn the bolt
-win-eyebrow = ESCAPE COMPLETE
-win-title = This time, you brought the umbrella.
-win-copy = You walk down the steps under the black umbrella.
-    Across the gangway, M. holds two steaming cups of tea.
-    “Just in time, for once.”
+skip-ending = Skip film ↗
+replay-ending = Replay film
+ending-resume = Continue film
 win-restart = Return to the study
 win-github = Visit GitHub
-win-footer = LATCH · ALL THREE ROOMS COMPLETE
 edition = AN ORIGINAL ROOM
 notice-restarted = The Midnight Study, once again.
 notice-latch-released = The brass balance levels out, and the bolt beside it slides free.

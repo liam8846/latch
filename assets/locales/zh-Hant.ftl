@@ -58,14 +58,11 @@ safe-copy = 輸入保險箱的四位數密碼。
 code-label = 四位數密碼
 safe-hint = 輸入四位數密碼。
 safe-submit = 轉動鎖栓
-win-eyebrow = ESCAPE COMPLETE
-win-title = 這回，換你帶傘。
-win-copy = 你撐著玄關的黑傘走下石階。
-    跳板那頭，M. 手裡端著兩杯熱茶。
-    「這次，總算趕上了。」
+skip-ending = 跳過短片 ↗
+replay-ending = 重播短片
+ending-resume = 繼續播放
 win-restart = 再回書房
 win-github = 前往 GitHub
-win-footer = LATCH · 全三關通過
 edition = AN ORIGINAL ROOM
 notice-restarted = 午夜書房，再一次。
 notice-latch-released = 天平落平了，一旁的銅栓隨之鬆開。

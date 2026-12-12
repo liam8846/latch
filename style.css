@@ -27,3 +27,16 @@
 #relay summary{padding:12px 0;cursor:pointer}
 #relay details p{margin:0 0 12px;padding:12px;background:#e7dcc2;color:#253c37;font:14px/1.75 Georgia,serif}
 #relay-send:disabled{opacity:.42;cursor:default;filter:none}
+
+#interface:is([data-screen=ending],[data-screen=won]) :is(.wordmark,.chapter,.edition){display:none}
+#interface:is([data-screen=ending],[data-screen=won]) .masthead{justify-content:flex-end;top:12px;border:none}
+#interface:is([data-screen=ending],[data-screen=won])::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#060b0e 7%,#15263440 8%,transparent 34%,transparent 70%,#080e13aa 92%,#060b0e 93%);animation:arrival 1.1s ease-out}
+@keyframes arrival{from{background-color:#05090d}to{background-color:transparent}}
+#ending,#won{position:absolute;bottom:2%;right:4%;pointer-events:auto;z-index:4}
+#skip-ending,#won button,#won a{font:13px system-ui;letter-spacing:.08em;background:transparent;color:#ebd7af;text-decoration:none;border:0;padding:6px 12px;cursor:pointer}
+#skip-ending:hover,#won :is(button,a):hover{color:white;text-decoration:underline}
+#won{left:4%;text-align:center;animation:show-controls 1s ease-out}
+#won a{color:#9caead}
+@keyframes show-controls{from{opacity:0}to{opacity:1}}
+#interface:is([data-screen=ending],[data-screen=won]) .masthead::after{display:none}
+#skip-ending:focus:not(:focus-visible){outline:none}

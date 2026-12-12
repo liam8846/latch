@@ -149,10 +149,24 @@ impl BrowserUi {
         let screen = session.screen.id();
         attribute(&self.dom.root, "data-screen", screen);
         self.dom.hidden("loading", true);
-        for name in ["intro", "paused", "inspect", "safe", "relay", "won"] {
+        for name in [
+            "intro", "paused", "inspect", "safe", "relay", "ending", "won",
+        ] {
             self.dom.hidden(name, name != screen);
         }
-        self.dom.hidden("shade", session.screen == Screen::Playing);
+        self.dom.hidden(
+            "shade",
+            matches!(
+                session.screen,
+                Screen::Playing | Screen::Ending | Screen::Won
+            ),
+        );
+        let finished = session.progress == Progress::Escaped;
+        self.dom.hidden("ending-resume", !finished);
+        self.dom.hidden("resume", finished);
+        self.dom
+            .hidden("request-hint", finished || self.hint_level == 2);
+        self.dom.hidden("hint-text", finished);
         self.dom.hidden("hud", session.screen != Screen::Playing);
         self.dom.hidden("pause", session.screen != Screen::Playing);
         if self.last_screen != Some(session.screen) {
@@ -212,7 +226,7 @@ impl BrowserUi {
             self.dom
                 .text("relay-status", &self.localizer.text(status, None));
         }
-        if session.screen == Screen::Paused {
+        if session.screen == Screen::Paused && !finished {
             let (subtle, direct) = session.progress.hints();
             let key = match self.hint_level {
                 0 => "pause-copy",
@@ -220,7 +234,7 @@ impl BrowserUi {
                 _ => direct,
             };
             self.dom.text("hint-text", &self.localizer.text(key, None));
-            self.dom.hidden("request-hint", self.hint_level == 2);
+
             let label = if self.hint_level == 0 {
                 "request-hint"
             } else {
@@ -309,9 +323,14 @@ impl BrowserUi {
         let focus = match screen {
             Screen::Playing => Some(&self.dom.canvas),
             Screen::Intro => Some(self.dom.get("begin")),
-            Screen::Paused => Some(self.dom.get("resume")),
+            Screen::Paused => Some(self.dom.get(if self.dom.get("resume").hidden() {
+                "ending-resume"
+            } else {
+                "resume"
+            })),
+            Screen::Ending => Some(self.dom.get("skip-ending")),
             Screen::Inspect(_) => Some(self.dom.get("close-inspect")),
-            Screen::Won => Some(self.dom.get("restart-won")),
+            Screen::Won => Some(self.dom.get("replay-ending")),
             Screen::Relay => {
                 for id in ["relay-letter", "relay-table"] {
                     let _ = self.dom.get(id).remove_attribute("open");
