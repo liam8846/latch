@@ -111,13 +111,31 @@ pub enum Reply {
 }
 
 impl Progress {
+    /// 依目前可進行的動作提供兩層線索，依序為觀察方向與推理方法。
+    pub fn hints(self) -> (&'static str, &'static str) {
+        match self {
+            Self::Searching => ("hint-weight", "objective-search"),
+            Self::LatchReleased => ("hint-year", "objective-latch"),
+            Self::SafeOpen => ("hint-letter", "objective-safe"),
+            Self::KeyHeld => ("hint-key", "objective-key"),
+            Self::DoorOpen => ("hint-cross", "objective-door"),
+            Self::FoyerEntered => ("hint-clock", "objective-foyer"),
+            Self::FoyerClockSynced | Self::FoyerStep1 | Self::FoyerStep2 | Self::FoyerStep3 => {
+                ("hint-route", "hint-order")
+            }
+            Self::FrontDoorOpen => ("hint-cross", "objective-front-door"),
+            Self::SignalRoom => ("hint-light", "objective-signal-room"),
+            Self::SignalGateOpen | Self::Escaped => ("hint-cross", "objective-signal-gate"),
+        }
+    }
+
     /// 依序套用書房、玄關與潮汐信號室的進度；只有兩束光同時對準才能打開最後的閘門。
     pub fn apply(&mut self, action: Action) -> Reply {
         let (next, reply) = match (*self, action) {
             (_, Action::Restart) => (Self::Searching, Reply::Restarted),
             (Self::Searching, Action::ReleaseLatch) => (Self::LatchReleased, Reply::LatchReleased),
             (Self::Searching, Action::EnterCode(_)) => (Self::Searching, Reply::LatchLocked),
-            (Self::LatchReleased, Action::EnterCode([1, 9, 4, 7])) => {
+            (Self::LatchReleased, Action::EnterCode([1, 9, 5, 4])) => {
                 (Self::SafeOpen, Reply::SafeUnlocked)
             }
             (Self::LatchReleased, Action::EnterCode(_)) => {
@@ -310,7 +328,8 @@ mod tests {
         let mut game = Progress::default();
         for (action, reply) in [
             (Action::ReleaseLatch, Reply::LatchReleased),
-            (Action::EnterCode([1, 9, 4, 7]), Reply::SafeUnlocked),
+            (Action::EnterCode([1, 9, 4, 7]), Reply::IncorrectCode),
+            (Action::EnterCode([1, 9, 5, 4]), Reply::SafeUnlocked),
             (Action::TakeKey, Reply::KeyTaken),
             (Action::UnlockDoor, Reply::DoorUnlocked),
             (Action::EnterFoyer, Reply::FoyerEntered),
@@ -366,7 +385,7 @@ mod tests {
     fn safe_requires_released_latch_and_rejects_wrong_codes() {
         let mut locked = Progress::Searching;
         assert_eq!(
-            locked.apply(Action::EnterCode([1, 9, 4, 7])),
+            locked.apply(Action::EnterCode([1, 9, 5, 4])),
             Reply::LatchLocked
         );
         assert_eq!(locked, Progress::Searching);
@@ -382,7 +401,7 @@ mod tests {
         for progress in ALL_STAGES {
             for action in [
                 Action::ReleaseLatch,
-                Action::EnterCode([1, 9, 4, 7]),
+                Action::EnterCode([1, 9, 5, 4]),
                 Action::EnterCode([0; 4]),
                 Action::TakeKey,
                 Action::UnlockDoor,

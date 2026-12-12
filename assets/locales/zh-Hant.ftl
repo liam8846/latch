@@ -3,8 +3,8 @@ page-description = Latch 午夜書房，一段關於觀察與離開的 3D 密室
 canvas-label = 午夜書房 3D 第一人稱場景，WASD 移動，方向鍵轉動視角，E 互動
 home-label = Latch 首頁
 chapter-kicker = AN ESCAPE ROOM EXPERIENCE
-chapter-number = 第一章
-chapter-name = 午夜書房
+chapter-number = 海濱支線
+chapter-name = 最後一班回程
 language-label = 介面語言
 language-zh = 繁體中文
 language-en = English
@@ -29,29 +29,28 @@ look-controls = 滑鼠 / 方向鍵 環顧
 interact = 互動
 study-caption = THE MIDNIGHT STUDY
 time-caption = 時間停在這一刻
-intro-eyebrow = 一個房間。一道未完的告別。
+intro-eyebrow = 海濱站停駛前夜
 intro-title-first = 午夜
 intro-title-second = 書房
 intro-subtitle = The door remembers.
-intro-copy = 你回來收走最後一箱書。
-    M. 說，離開前請把桌上的便箋讀完，
-    再帶走保險箱裡留給你的東西。
-    燈還亮著，兩只杯子仍並排放著。
+intro-copy = 午夜，海濱站即將熄燈。
+    你回到老宅，替 M. 收拾最後一箱書。
+    霧裡傳來兩聲短笛。岸燈卻沒有回應。
+    桌上，兩杯茶都涼了。
 begin = 走進書房
 intro-duration = 約 { $minutes } 分鐘
 intro-activities = 觀察、解謎、尋找出口
 alternate-controls = 也可用方向鍵環顧；Esc 隨時暫停。
 pause-eyebrow = TAKE YOUR TIME
-pause-title = 書房，等你回來。
-pause-copy = 慢慢看。每一個線索都在原處。
+pause-title = 夜班暫停
+pause-copy = 霧還沒散。需要一點方向時，可以在這裡請求提示。
 resume = 繼續探索
 restart = 重新開始
 note-eyebrow = 桌上的便箋
 note-title = 你認得這個字跡
-note-copy = 「最後一箱書留在這裡。
-    保險箱的老暗扣總得過秤才肯鬆手；
-    密碼仍是我們相遇的那一年，
-    若忘了，抬頭看看西牆吧。」
+note-copy = 「你還記得我們初次見面的那座月台嗎？
+    七年後的同一天，我們接下了夜班。
+    保險箱上，我留的是接班那年的數字。」
 safe-close = 離開保險箱
 safe-eyebrow = BRASS & MEMORY · No. 047
 safe-title = 四位數的回憶
@@ -60,14 +59,12 @@ code-label = 四位數密碼
 safe-hint = 輸入四位數密碼。
 safe-submit = 轉動鎖栓
 win-eyebrow = ESCAPE COMPLETE
-win-title = 帶走回憶，
-    不必留在從前。
-win-copy = 你穿過潮汐信號室，走到了岸邊。
-    你把信收進口袋，這次知道要往哪裡走。
+win-title = 這回，換你帶傘。
+win-copy = 岸燈穿過濃霧，渡船又鳴了兩聲短笛。
+    你撐著玄關的黑傘走下石階。
+    跳板那頭，M. 手裡端著兩杯熱茶。
 win-restart = 再回書房
 win-github = 前往 GitHub
-win-redirect = { $seconds } 秒後將自動前往 GitHub…
-win-redirecting = 正在前往 GitHub…
 win-footer = LATCH · 全三關通過
 edition = AN ORIGINAL ROOM
 notice-restarted = 午夜書房，再一次。
@@ -84,7 +81,7 @@ notice-need-key = 門鎖住了。
 notice-door-open = 門已打開，走向門外的玄關。
 notice-foyer-entered = 門外是老宅的玄關。臨街的大門還上了暗栓。
 notice-clock-synced = 掛鐘敲響三聲，鐘擺重新擺動，一旁的拉桿保險應聲鬆開。
-notice-clock-not-synced = 拉桿被鐘機械卡死了，東牆的掛鐘還停著。
+notice-clock-not-synced = 拉桿紋絲不動。牆裡傳來齒輪的摩擦聲。
 notice-clock-hour = 時針往前撥了一格。
 notice-clock-minute = 分針往前撥了五分。
 notice-clock-running = 掛鐘正穩定擺動，時間不再靜止。
@@ -94,12 +91,12 @@ notice-front-door-unlocked = 最後一道門栓鬆脫，臨街大門向夜色敞
 notice-front-door-locked = 大門被內側的連動門栓鎖住了。
 notice-front-door-open = 大門已經敞開，門廊盡頭有一間信號室。
 notice-escaped = 門外的空氣，終於不再靜止。
-objective-search = 環顧午夜書房，設法解開東側保險箱的暗扣
-objective-latch = 暗扣已鬆開，找出四位數密碼並打開保險箱
+objective-search = 看看書桌抽屜。拿起鎮紙，對準天平的空盤再放下。
+objective-latch = 找出西牆合照的年份，再往後數七年。
 objective-safe = 讀完保險箱裡的信，帶走鑰匙
 objective-key = 使用黃銅鑰匙打開書房門
 objective-door = 穿過書房門，走向老宅玄關
-objective-foyer = 探索老宅玄關，找出解除臨街大門門栓的方式
+objective-foyer = 比對夜光字和時刻表。掛鐘要對準回程欄中最早的時間。
 objective-front-door = 穿過臨街大門，循著門廊的燈光前進
 objective-escaped = 你找回了離開的方式
 target-note = 閱讀便箋
@@ -144,14 +141,14 @@ notice-lamp-off = 油燈熄滅了，桌角沉入月色。
 notice-chandelier-on = 中央吊燈亮了起來。
 notice-chandelier-off = 吊燈關上了，房間只剩月色與微光。
 notice-foyer-light-on = 玄關的燈重新亮起。
-notice-foyer-light-off = 玄關陷入月色，南牆大門旁浮現出微弱的淡藍光痕。
+notice-foyer-light-off = 燈絲暗了下來，月光鋪在地板上。
 notice-teacups = 兩只杯子都涼透了，其中一只杯緣還留著淡淡茶漬。
 notice-crate = 箱子封了一半，麻繩還沒打結。裡面疊著幾本沒帶走的舊書。
 notice-bookshelf = 幾本翻舊的鐵道時刻表夾在詩集裡，書脊早已磨白。
 notice-weight-box = 一隻標準砝碼木盒，最大號的黃銅砝碼槽空著。
 notice-mail-stack = 幾封貼好郵票、尚未封蠟的舊信封，收件處寫著海邊站台。
 notice-postage-chart = 泛黃的郵資秤重表，旁註寫著：「厚信與書包皆須先過秤。」
-notice-mailbox = 信箱裡夾著半截褪色車票，背面用淺粉筆寫著：「熄了玄關的燈，門邊的暗記才看得清。」
+notice-mailbox = 一截回程票。票背畫著一輪彎月，旁邊是門框的輪廓。
 notice-coat-rack = 大衣已經收走了，只剩一把舊黑傘安靜地靠在架邊。
 notice-moon-mark-bright = 玄關燈太亮，牆面只看得到淡淡的塗漆痕跡。
 inventory-empty = 尚未取得物品
@@ -161,25 +158,24 @@ note-caption = 紙角有一道熟悉的摺痕。
 inspect-close = 收起，繼續探索
 photograph-eyebrow = 西牆的照片
 photograph-title = 那年，海邊的站台
-photograph-copy = 兩個人，一只行李箱。
-    那時以為，每一次出發都會一起回來。
+photograph-copy = 背面有兩種筆跡。
+    「初次見面，你就借走了我的傘。」
+    「我還給你時，你帶了兩杯茶。」
 photograph-caption = 1947 年夏 · 海邊站台
     照片背面，是你們一起寫下的日期。
 letter-eyebrow = 保險箱裡 · 未寄出的信
-letter-title = 留著燈的那些夜晚
-letter-copy = 我以為留著燈，
-    你就知道我在等。
-
-    後來才懂，愛也可以是
-    願你走向別處。
-
-    帶上鑰匙，不必再替我守著那個夏天。
+letter-title = 最後一班夜勤
+letter-copy = 聽見兩聲短笛了嗎？那是我們的渡船。
+    今晚換我在船上等你。
+    我把回程的記號留在老地方，
+    就像從前停電的夜裡一樣。
+    等岸上兩盞燈一起亮，我就知道你來了。
 letter-caption = M.
 letter-take = 收好信，拿起鑰匙 ↗
 target-letter = 閱讀未寄出的信
 target-photograph = 端詳站台照片
 timetable-eyebrow = 玄關西牆 · 1947 海濱支線
-timetable-title = 月台發車時刻表
+timetable-title = 海濱支線時刻表
 timetable-copy = 月台  I（港灣）：去程 21:40  ｜  回程 23:10
     月台 II（燈塔）：去程 21:55  ｜  回程 22:50
     月台 III（海岸）：去程 21:15  ｜  回程 23:30
@@ -188,28 +184,40 @@ timetable-copy = 月台  I（港灣）：去程 21:40  ｜  回程 23:10
     各月台與東牆門栓編號相應。
 timetable-caption = 原本被木箱擋在牆角，邊緣仍留著鉛筆畫下的記號。
 moonmark-eyebrow = 南牆暗處 · 夜光塗漆
-moonmark-title = 留給夜行人的順序
-moonmark-copy = 「別再搭 21:15 那班往海邊的去程了。
-    先把停住的掛鐘撥到回程始發的時刻，
-    再依停靠先後扳下門栓，大門就會放你走。」
-moonmark-caption = 只有在熄燈後的月色裡，這幾行淡藍字跡才會顯現。
+moonmark-title = 夜班交接簿上的筆跡
+moonmark-copy = 「歸途第一聲汽笛，老鐘才開始走。
+    四站，四響，一站一栓。
+    我總在最後一站替你撐傘。」
+moonmark-caption = 字尾的 M 和信上的一模一樣。
 
 error-renderer = 繪圖已停止。請重新載入再試一次；若仍失敗，請提供下方的診斷資訊。
 error-diagnostics = 診斷資訊
 
 notice-signal-room-entered = 門廊通往潮汐信號室。牆上的兩盞燈還亮著。
 notice-signal-gate-unlocked = 兩座接收窗同時亮起，岸邊的閘門開了。
-notice-signal-gate-locked = 閘門還沒通電。先讓信號盤的兩座方窗同時亮起。
+notice-signal-gate-locked = 門閂沒有通電。
 notice-signal-mirror-turned = 鏡片換了檔位。
 notice-amber-received = 上方的琥珀色接收窗亮了。
 notice-blue-received = 下方的藍色接收窗亮了。
-objective-signal-room = 查看牆上的操作牌，讓兩束光同時接通
+objective-signal-room = 橫線讓光直行，斜線讓光轉彎。兩束光可以共用鏡片，試著保留已接通的路徑。
 objective-signal-gate = 穿過已開啟的閘門，走向岸邊
 target-signal-mirror = 轉動信號鏡片
 target-signal-manual = 閱讀信號盤操作牌
 target-signal-gate = 查看岸邊閘門
 signal-manual-eyebrow = 潮汐信號室 · 值班守則
-signal-manual-title = 兩盞燈，一道閘
-signal-manual-copy = 左側兩盞圓燈是光源。讓上方的琥珀光抵達上方方窗，下方的藍光抵達下方方窗。
-    每面鏡片有三個檔位：橫線讓光直行，兩種斜線各將光轉九十度。兩座方窗同時亮起，閘門才會通電。
-signal-manual-caption = 鉛筆字：「卡住時，試著從方窗倒著追。兩束光可以共用同一面鏡。」
+signal-manual-title = 霧夜值班紀錄
+signal-manual-copy = 上窗記琥珀，下窗記海藍。
+    昨夜換了七面新鏡，轉軸各有三檔。
+    兩窗同亮時，岸閘繼電器吸合正常。
+signal-manual-caption = M. 在頁角畫了一把傘，傘下站著兩個人。
+request-hint = 請求提示
+more-hint = 再給我一個線索
+hint-weight = 保險箱外的銅桿通往哪裡？
+hint-year = 便箋和合照記下了兩個不同的夏天。
+hint-letter = 保險箱裡還有 M. 留下的東西。
+hint-key = 看看你剛收進口袋的東西。
+hint-cross = 門後還有一段路。
+hint-clock = 試著重現信裡提到的停電之夜，看看門邊。
+hint-route = 四根拉桿上的數字也出現在時刻表上。
+hint-order = 把回程時間從早到晚排列，依序拉下對應的月台編號。
+hint-light = 從接收窗反向想像光線會經過哪些鏡面。

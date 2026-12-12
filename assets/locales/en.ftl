@@ -3,8 +3,8 @@ page-description = Latch, a 3D escape room about observation and finding a way o
 canvas-label = The Midnight Study 3D first-person scene. WASD to move, arrow keys to look, E to interact.
 home-label = Latch home
 chapter-kicker = AN ESCAPE ROOM EXPERIENCE
-chapter-number = Chapter one
-chapter-name = The Midnight Study
+chapter-number = COASTAL LINE
+chapter-name = The Last Return
 language-label = Interface language
 language-zh = 繁體中文
 language-en = English
@@ -29,14 +29,14 @@ look-controls = Mouse / arrow keys to look
 interact = Interact
 study-caption = THE MIDNIGHT STUDY
 time-caption = Time stands still
-intro-eyebrow = One room. A farewell left unfinished.
+intro-eyebrow = EVE OF THE LAST SERVICE
 intro-title-first = Midnight
 intro-title-second = Study
 intro-subtitle = The door remembers.
-intro-copy = You have come back for the last box of books.
-    M. asked you to read the note on the desk,
-    then take what was left for you in the safe.
-    The lamp is on. Two cups still sit together.
+intro-copy = At midnight the coastal line closes for good.
+    You came to pack the last of M.’s books.
+    Two short whistles rise out of the fog.
+    The shore lights stay dark.
 begin = Enter the study
 intro-duration = About { $minutes ->
     [one] 1 minute
@@ -45,16 +45,15 @@ intro-duration = About { $minutes ->
 intro-activities = Observe, solve, find your way out
 alternate-controls = Arrow keys also look around. Esc pauses at any time.
 pause-eyebrow = TAKE YOUR TIME
-pause-title = The study will wait.
-pause-copy = Take a closer look. Every clue is still where you left it.
+pause-title = Night watch paused
+pause-copy = The fog is still thick. Ask for a hint here if you need one.
 resume = Continue exploring
 restart = Start again
 note-eyebrow = A NOTE ON THE DESK
 note-title = You know this handwriting
-note-copy = “The last box of books is still here.
-    The safe's old latch only gives way once the scales balance.
-    The code is still the year we met—
-    if you have forgotten, look toward the west wall.”
+note-copy = “Remember the platform where we first met?
+    Seven years to the day, we took over the night watch.
+    I set the safe to the year we took the post.”
 safe-close = Leave the safe
 safe-eyebrow = BRASS & MEMORY · No. 047
 safe-title = A four-digit memory
@@ -63,17 +62,12 @@ code-label = Four-digit code
 safe-hint = Enter the four-digit code.
 safe-submit = Turn the bolt
 win-eyebrow = ESCAPE COMPLETE
-win-title = Keep the memory.
-    Leave the past.
-win-copy = You crossed the tidal signal room and reached the shore.
-    You pocket the letter. This time, you know where to go.
+win-title = This time, you brought the umbrella.
+win-copy = The shore lights cut through the fog. Two short whistles answer.
+    You take the black umbrella down the steps.
+    Across the gangway, M. holds two steaming cups of tea.
 win-restart = Return to the study
 win-github = Visit GitHub
-win-redirect = Redirecting to GitHub in { $seconds ->
-    [one] 1 second
-   *[other] { $seconds } seconds
-    }…
-win-redirecting = Redirecting to GitHub…
 win-footer = LATCH · ALL THREE ROOMS COMPLETE
 edition = AN ORIGINAL ROOM
 notice-restarted = The Midnight Study, once again.
@@ -90,7 +84,7 @@ notice-need-key = The door is locked.
 notice-door-open = The door is open. Step into the foyer.
 notice-foyer-entered = You step into the foyer. The street door is still bolted shut.
 notice-clock-synced = The wall clock chimes three times; the pendulum swings and the lever lock releases.
-notice-clock-not-synced = The lever is pinned by the clockwork. The wall clock still stands frozen.
+notice-clock-not-synced = The lever resists. Gears scrape inside the wall.
 notice-clock-hour = Hour hand advanced by one hour.
 notice-clock-minute = Minute hand advanced by five minutes.
 notice-clock-running = The wall clock ticks steadily now.
@@ -100,12 +94,12 @@ notice-front-door-unlocked = The final bolt slides free. The street door swings 
 notice-front-door-locked = An internal linked bolt holds the front door shut.
 notice-front-door-open = The front door stands open. There is a signal room at the end of the passage.
 notice-escaped = Beyond the door, the air is finally moving.
-objective-search = Explore the study and find a way to release the safe's latch
-objective-latch = The latch is free. Find the four-digit code and open the safe
+objective-search = Look in the desk drawer. Lift the paperweight and set it on the empty scale pan.
+objective-latch = Count seven years forward from the date on the west wall photograph.
 objective-safe = Read the letter in the safe and take the key
 objective-key = Use the brass key to unlock the study door
 objective-door = Pass through the study door into the foyer
-objective-foyer = Explore the foyer and find a way to unbolt the street door
+objective-foyer = Compare the glowing writing with the timetable. Set the clock to the earliest return time.
 objective-front-door = Go through the street door and follow the lights in the passage
 objective-escaped = You found your way out
 target-note = Read the note
@@ -150,14 +144,14 @@ notice-lamp-off = The oil lamp goes dark, leaving the desk in moonlight.
 notice-chandelier-on = The overhead chandelier lights up.
 notice-chandelier-off = The chandelier clicks off, leaving only moonlight and glow.
 notice-foyer-light-on = The foyer lights come back on.
-notice-foyer-light-off = The foyer falls into moonlight; pale blue marks glow beside the street door.
+notice-foyer-light-off = The filament fades. Moonlight spills across the floor.
 notice-teacups = Both cups have gone cold. Faint tea stains linger on one rim.
 notice-crate = Half-packed with old books, the twine still unknotted.
 notice-bookshelf = Worn railway timetables tucked between volumes of poetry.
 notice-weight-box = A walnut calibration weight box. The largest brass weight slot is empty.
 notice-mail-stack = Stamped envelopes awaiting wax seals, addressed to the seaside platform.
 notice-postage-chart = A yellowed postal tariff chart: “Weigh heavy letters and book parcels before posting.”
-notice-mailbox = A half-torn ticket stub with chalk on the back: “Turn off the foyer lights to read the mark beside the door.”
+notice-mailbox = A return ticket. On the back, a crescent moon beside a door frame.
 notice-coat-rack = The coats are gone; only a weathered black umbrella leans against the stand.
 notice-moon-mark-bright = Too bright here—only faint paint traces show on the wall.
 inventory-empty = No items yet
@@ -167,27 +161,24 @@ note-caption = A familiar crease runs across the corner.
 inspect-close = Put away and keep exploring
 photograph-eyebrow = THE PHOTOGRAPH ON THE WEST WALL
 photograph-title = A platform beside the sea
-photograph-copy = Two people. One suitcase.
-    Back then, you thought every departure
-    would bring you home together.
+photograph-copy = Two hands wrote on the back.
+    “The day we met, you borrowed my umbrella.”
+    “When I returned it, you brought tea for two.”
 photograph-caption = Summer 1947 · The seaside platform
     On the back, a date you wrote together.
 letter-eyebrow = INSIDE THE SAFE · AN UNSENT LETTER
-letter-title = All those nights with the lamp on
-letter-copy = I thought that if I left the lamp on,
-    you would know I was waiting.
-
-    Later I learned that love could also mean
-    wishing you well somewhere else.
-
-    Take the key. You need not keep
-    that summer safe for me any longer.
+letter-title = One last watch
+letter-copy = Hear those two short whistles? That’s our ferry.
+    Tonight I’m the one waiting aboard.
+    I left the return marks in the usual place,
+    just as we did during the blackouts.
+    When both shore lights shine, I’ll know you’re coming.
 letter-caption = M.
 letter-take = Keep the letter and take the key ↗
 target-letter = Read the unsent letter
 target-photograph = Examine the seaside photograph
 timetable-eyebrow = WEST FOYER WALL · 1947 COASTAL LINE
-timetable-title = Platform Departure Schedule
+timetable-title = Coastal line timetable
 timetable-copy = Platform  I (Harbor):     Outbound 21:40  |  Return 23:10
     Platform II (Lighthouse): Outbound 21:55  |  Return 22:50
     Platform III (Coast):     Outbound 21:15  |  Return 23:30
@@ -196,28 +187,40 @@ timetable-copy = Platform  I (Harbor):     Outbound 21:40  |  Return 23:10
     Each platform matches a numbered bolt on the east wall.
 timetable-caption = Hidden behind a stacked crate, with faint pencil marks along the margin.
 moonmark-eyebrow = SOUTH WALL IN DARKNESS · LUMINOUS PAINT
-moonmark-title = An order left for the night traveler
-moonmark-copy = “Do not board the 21:15 outbound train to the sea.
-    First set the stopped wall clock to the return train's departure,
-    then draw the bolts along its stops to unlatch the door.”
-moonmark-caption = Visible only when the foyer lights are off.
+moonmark-title = The night keeper’s hand
+moonmark-copy = “The old clock wakes at the first whistle home.
+    Four stops, four clicks, one bolt per stop.
+    I always waited at the last stop with your umbrella.”
+moonmark-caption = The M at the end matches the one on the letter.
 
 error-renderer = Rendering stopped. Reload to try again. If this happens again, share the diagnostic details below.
 error-diagnostics = Diagnostic details
 
 notice-signal-room-entered = The passage opens into a tidal signal room. Two lamps still burn on the wall.
 notice-signal-gate-unlocked = Both receivers light up. The gate to the shore swings open.
-notice-signal-gate-locked = The gate has no power. Light both square receivers on the signal board.
+notice-signal-gate-locked = There’s no power at the latch.
 notice-signal-mirror-turned = The mirror clicks into its next position.
 notice-amber-received = The upper amber receiver lights up.
 notice-blue-received = The lower blue receiver lights up.
-objective-signal-room = Read the sign by the board and route both beams at once
+objective-signal-room = A horizontal mark passes light straight through. Diagonals turn it. Both beams can share mirrors. Try to preserve the route already lit.
 objective-signal-gate = Walk through the open gate to the shore
 target-signal-mirror = Turn the signal mirror
 target-signal-manual = Read the signal board instructions
 target-signal-gate = Inspect the shore gate
 signal-manual-eyebrow = TIDAL SIGNAL ROOM · WATCH INSTRUCTIONS
-signal-manual-title = Two lamps, one gate
-signal-manual-copy = The two round lamps on the left are the sources. Route the upper amber beam to the upper square receiver and the lower blue beam to the lower square receiver.
-    Each mirror has three settings. The horizontal bar lets light pass straight through. Either diagonal turns it by ninety degrees. The gate needs both receivers lit at the same time.
-signal-manual-caption = In pencil: “If you get stuck, trace back from a receiver. The beams can share a mirror.”
+signal-manual-title = Fog watch log
+signal-manual-copy = Upper window, amber. Lower window, blue.
+    Seven mirrors replaced last night. Three positions each.
+    Gate relay engaged when both windows lit together.
+signal-manual-caption = M. drew two people sharing an umbrella in the margin.
+request-hint = Request a hint
+more-hint = Give me another clue
+hint-weight = Where does the brass rod beside the safe lead?
+hint-year = The note and the photograph refer to different summers.
+hint-letter = M. left something inside the safe.
+hint-key = What have you just pocketed?
+hint-cross = There’s a path beyond the open door.
+hint-clock = Recreate the blackout from the letter. Look beside the door.
+hint-route = The numbers on the four levers also appear on the timetable.
+hint-order = Sort the return times from earliest to latest. Pull the corresponding platform levers in that order.
+hint-light = Trace a path backwards from each receiving window.

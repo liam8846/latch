@@ -14,7 +14,7 @@ use audio::Audio;
 use bevy::prelude::*;
 use dom::Dom;
 use events::Listener;
-use fluent_bundle::FluentArgs;
+
 use latch::{
     i18n::{Locale, Localizer, MessageKey},
     puzzle::Progress,
@@ -26,15 +26,8 @@ use std::{
 };
 use wasm_bindgen::JsValue;
 
-const GITHUB_REDIRECT_URL: &str = "https://github.com/liam8846";
-const WIN_REDIRECT_DELAY_SECS: f64 = 5.0;
-
-struct WinRedirect {
-    deadline: f64,
-    triggered: bool,
-}
-
 enum BrowserCommand {
+    Hint,
     Game(UiCommand),
     Locale(Locale),
     Failure,
@@ -51,7 +44,7 @@ pub struct BrowserUi {
     last_revision: u32,
     toast: Option<(MessageKey, f64)>,
     safe_message: MessageKey,
-    win_redirect: Option<WinRedirect>,
+    hint_level: u8,
     failed: Rc<Cell<bool>>,
     failure_message: Rc<RefCell<String>>,
 }
@@ -90,7 +83,7 @@ impl BrowserUi {
             last_revision: 0,
             toast: None,
             safe_message: MessageKey::SafeHint,
-            win_redirect: None,
+            hint_level: 0,
             failed,
             failure_message,
         })
@@ -100,6 +93,11 @@ impl BrowserUi {
     pub fn read_commands(&mut self, commands: &mut UiCommands) {
         while let Ok(command) = self.receiver.try_recv() {
             match command {
+                BrowserCommand::Hint => {
+                    if self.screen.get() == Screen::Paused && !self.failed.get() {
+                        self.hint_level = (self.hint_level + 1).min(2);
+                    }
+                }
                 BrowserCommand::Game(command) if !self.failed.get() => {
                     commands.0.push_back(command)
                 }
@@ -155,7 +153,7 @@ impl BrowserUi {
         self.dom.hidden("hud", session.screen != Screen::Playing);
         self.dom.hidden("pause", session.screen != Screen::Playing);
         if self.last_screen != Some(session.screen) {
-            self.enter_screen(session.screen, now);
+            self.enter_screen(session.screen);
             self.last_screen = Some(session.screen);
         }
         if session.revision != self.last_revision {
@@ -179,10 +177,23 @@ impl BrowserUi {
         self.dom.text("toast", &toast);
         self.dom
             .text("safe-message", &self.localizer.message(self.safe_message));
-        self.dom.text(
-            "objective",
-            &self.localizer.message(objective(session.progress)),
-        );
+        if session.screen == Screen::Paused {
+            let (subtle, direct) = session.progress.hints();
+            let key = match self.hint_level {
+                0 => "pause-copy",
+                1 => subtle,
+                _ => direct,
+            };
+            self.dom.text("hint-text", &self.localizer.text(key, None));
+            self.dom.hidden("request-hint", self.hint_level == 2);
+            let label = if self.hint_level == 0 {
+                "request-hint"
+            } else {
+                "more-hint"
+            };
+            self.dom
+                .text("request-hint", &self.localizer.text(label, None));
+        }
         let inventory = if session.progress == Progress::KeyHeld || session.progress.door_is_open()
         {
             MessageKey::InventoryKey
@@ -198,7 +209,7 @@ impl BrowserUi {
         self.dom.text("target", &target);
         self.dom.hidden("interact", target.is_empty());
         self.render_inspect(session);
-        self.render_win_redirect(session.screen, now);
+
         self.render_sound();
         attribute(
             &self.dom.root,
@@ -254,52 +265,18 @@ impl BrowserUi {
         self.dom.hidden("close-inspect-footer", take);
     }
 
-    /// 顯示通關倒數並在時間到時自動跳轉至指定 GitHub 頁面。
-    fn render_win_redirect(&mut self, screen: Screen, now: f64) {
-        if screen != Screen::Won {
-            self.dom.text("win-redirect", "");
-            return;
-        }
-        let Some(redirect) = self.win_redirect.as_mut() else {
-            return;
-        };
-        let remaining = (redirect.deadline - now).max(0.0).ceil() as u32;
-        if remaining > 0 {
-            let mut args = FluentArgs::new();
-            args.set("seconds", remaining);
-            self.dom.text(
-                "win-redirect",
-                &self.localizer.text("win-redirect", Some(&args)),
-            );
-            return;
-        }
-        self.dom.text(
-            "win-redirect",
-            &self.localizer.text("win-redirecting", None),
-        );
-        if !redirect.triggered {
-            redirect.triggered = true;
-            if let Some(window) = web_sys::window() {
-                let _ = window.location().assign(GITHUB_REDIRECT_URL);
-            }
-        }
-    }
-
-    /// 只在真正畫面轉換時移動焦點、初始化通關跳轉計時與清空新開啟的密碼欄。
-    fn enter_screen(&mut self, screen: Screen, now: f64) {
+    /// 切換畫面時收起提示並調整焦點。
+    fn enter_screen(&mut self, screen: Screen) {
         if screen != Screen::Playing && self.dom.document.pointer_lock_element().is_some() {
             self.dom.document.exit_pointer_lock();
         }
-        self.win_redirect = (screen == Screen::Won).then_some(WinRedirect {
-            deadline: now + WIN_REDIRECT_DELAY_SECS,
-            triggered: false,
-        });
+        self.hint_level = 0;
         let focus = match screen {
             Screen::Playing => Some(&self.dom.canvas),
             Screen::Intro => Some(self.dom.get("begin")),
             Screen::Paused => Some(self.dom.get("resume")),
             Screen::Inspect(_) => Some(self.dom.get("close-inspect")),
-            Screen::Won => Some(self.dom.get("visit-github")),
+            Screen::Won => Some(self.dom.get("restart-won")),
             Screen::Safe => {
                 self.dom.code.set_value("");
                 self.safe_message = MessageKey::SafeHint;
@@ -342,26 +319,6 @@ impl Drop for BrowserUi {
         if self.dom.document.pointer_lock_element().is_some() {
             self.dom.document.exit_pointer_lock();
         }
-    }
-}
-
-/// 依謎題進度選取型別化目標，翻譯不屬於 reducer。
-fn objective(progress: Progress) -> MessageKey {
-    match progress {
-        Progress::Searching => MessageKey::ObjectiveSearch,
-        Progress::LatchReleased => MessageKey::ObjectiveLatch,
-        Progress::SafeOpen => MessageKey::ObjectiveSafe,
-        Progress::KeyHeld => MessageKey::ObjectiveKey,
-        Progress::DoorOpen => MessageKey::ObjectiveDoor,
-        Progress::FoyerEntered
-        | Progress::FoyerClockSynced
-        | Progress::FoyerStep1
-        | Progress::FoyerStep2
-        | Progress::FoyerStep3 => MessageKey::ObjectiveFoyer,
-        Progress::FrontDoorOpen => MessageKey::ObjectiveFrontDoor,
-        Progress::SignalRoom => MessageKey::ObjectiveSignalRoom,
-        Progress::SignalGateOpen => MessageKey::ObjectiveSignalGate,
-        Progress::Escaped => MessageKey::ObjectiveEscaped,
     }
 }
 

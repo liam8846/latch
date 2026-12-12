@@ -339,12 +339,35 @@ mod tests {
 
     #[test]
     fn both_locales_have_identical_valid_messages() {
+        use crate::puzzle::Progress::*;
         assert_eq!(keys(ZH_HANT), keys(EN));
         for locale in [Locale::ZhHant, Locale::En] {
             let localizer = Localizer::new(locale).unwrap();
             let mut args = FluentArgs::new();
             args.set("minutes", 3);
-            args.set("seconds", 5);
+
+            for stage in [
+                Searching,
+                LatchReleased,
+                SafeOpen,
+                KeyHeld,
+                DoorOpen,
+                FoyerEntered,
+                FoyerClockSynced,
+                FoyerStep1,
+                FoyerStep2,
+                FoyerStep3,
+                FrontDoorOpen,
+                SignalRoom,
+                SignalGateOpen,
+                Escaped,
+            ] {
+                let (first, second) = stage.hints();
+                assert_ne!(
+                    localizer.try_text(first, None).unwrap(),
+                    localizer.try_text(second, None).unwrap()
+                );
+            }
             for key in keys(ZH_HANT) {
                 assert!(
                     localizer.try_text(key, Some(&args)).is_ok(),
@@ -368,22 +391,9 @@ mod tests {
             localizer.text("intro-duration", Some(&args)),
             "About 3 minutes"
         );
-        args.set("seconds", 1);
-        assert_eq!(
-            localizer.text("win-redirect", Some(&args)),
-            "Redirecting to GitHub in 1 second…"
-        );
-        args.set("seconds", 5);
-        assert_eq!(
-            localizer.text("win-redirect", Some(&args)),
-            "Redirecting to GitHub in 5 seconds…"
-        );
         localizer.set_locale(Locale::ZhHant);
         assert_eq!(localizer.text("intro-duration", Some(&args)), "約 3 分鐘");
-        assert_eq!(
-            localizer.text("win-redirect", Some(&args)),
-            "5 秒後將自動前往 GitHub…"
-        );
+
         assert_eq!(localizer.message(MessageKey::KeyTaken), "已收起黃銅鑰匙。");
     }
 

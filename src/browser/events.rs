@@ -52,6 +52,16 @@ pub fn bind(
     sender: Sender<BrowserCommand>,
 ) -> Result<Vec<Listener>, JsValue> {
     let mut listeners = Vec::new();
+    {
+        let sender = sender.clone();
+        listeners.push(Listener::new(
+            dom.get("request-hint"),
+            "click",
+            move |_| {
+                let _ = sender.send(BrowserCommand::Hint);
+            },
+        )?);
+    }
     for (id, command, enter) in [
         ("begin", UiCommand::Begin, true),
         ("resume", UiCommand::Resume, true),
