@@ -41,10 +41,21 @@ pub(super) fn shelves(
     ];
     for tier in 0..3 {
         for i in 0..13 {
-            let cover = &covers[i % 4];
+            let pattern = (i * 7 + tier * 11 + i / 3) % 13;
+            let cover = &covers[[0, 0, 1, 3, 2, 1, 1, 0, 3, 3, 2, 2, 0][pattern]];
             let book = shelf_book(tier, i);
             let [x, y, z] = book.center.to_array();
             room.block(book.center.to_array(), book.size.to_array(), cover);
+            if pattern % 3 == 0 {
+                room.block([x + 0.192, y + 0.035, z], [0.006, 0.105, 0.106], walnut);
+            }
+            if pattern % 2 == 0 {
+                room.block(
+                    [x + 0.193, y - book.size.y * 0.35, z],
+                    [0.008, 0.006, 0.128],
+                    brass,
+                );
+            }
             room.block(
                 [x + 0.194, y + book.size.y * 0.22, z],
                 [0.012, 0.016, 0.12],
@@ -98,6 +109,17 @@ pub(super) fn desk_drawer(
     room.commands
         .entity(right)
         .insert((Collider::cuboid(1.0, 1.0, 1.0), world_layers()));
+    for side in [-1.0, 1.0] {
+        let mount = room.block([side * 0.086, 0.0, 0.48], [0.037, 0.058, 0.02], brass);
+        let rail = room.block([0.0, side * 0.117, 0.474], [0.65, 0.012, 0.012], walnut);
+        let stile = room.block([side * 0.319, 0.0, 0.474], [0.012, 0.222, 0.012], walnut);
+        room.commands
+            .entity(drawer)
+            .add_children(&[mount, rail, stile]);
+    }
+    let felt = room.material([0.045, 0.11, 0.082], 0.0);
+    let lining = room.block([0.0, -0.119, 0.01], [0.62, 0.002, 0.82], &felt);
+    room.commands.entity(drawer).add_child(lining);
     let handle = room.block([0.0, 0.0, 0.495], [0.21, 0.025, 0.04], brass);
     room.commands
         .entity(drawer)
