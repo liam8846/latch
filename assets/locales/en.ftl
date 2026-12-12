@@ -151,7 +151,11 @@ notice-postage-chart = A yellowed postal tariff chart: “Weigh heavy letters an
 notice-mailbox = A return ticket. On the back, a crescent moon beside a door frame.
 notice-coat-rack = The coats are gone; only a weathered black umbrella leans against the stand.
 notice-moon-mark-bright = Too bright here—only faint paint traces show on the wall.
-inventory-empty = No items yet
+inventory-empty = Empty
+inventory-paperweight = Brass paperweight
+inventory-book = Hardcover book
+inventory-box = Wooden box
+inventory-vase = Brass vase
 inventory-key = Brass key · A letter
 note-caption = A familiar crease runs across the corner.
     — M.

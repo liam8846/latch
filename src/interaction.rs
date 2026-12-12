@@ -106,6 +106,32 @@ impl FocusTarget {
 #[derive(Resource, Default)]
 pub struct Focus(pub Option<FocusTarget>);
 
+#[cfg(any(target_arch = "wasm32", test))]
+impl Focus {
+    /// 從本幀的放下動作與已領取的信件推導物品欄，避免另存一份持物狀態。
+    pub fn inventory_text(&self, progress: Progress, localizer: &latch::i18n::Localizer) -> String {
+        let has_key = progress == Progress::KeyHeld || progress.door_is_open();
+        let Some(FocusTarget::Drop(kind)) = self.0 else {
+            return localizer.message(if has_key {
+                MessageKey::InventoryKey
+            } else {
+                MessageKey::InventoryEmpty
+            });
+        };
+        let mut items = localizer.message(match kind {
+            PropKind::Paperweight => MessageKey::InventoryPaperweight,
+            PropKind::Book => MessageKey::InventoryBook,
+            PropKind::Box => MessageKey::InventoryBox,
+            PropKind::Vase => MessageKey::InventoryVase,
+        });
+        if has_key {
+            items.push_str(" · ");
+            items.push_str(&localizer.message(MessageKey::InventoryKey));
+        }
+        items
+    }
+}
+
 #[derive(SystemParam)]
 pub struct FocusLookup<'w, 's> {
     targets: Query<'w, 's, &'static Target>,

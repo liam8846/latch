@@ -148,7 +148,11 @@ notice-postage-chart = 泛黃的郵資秤重表，旁註寫著：「厚信與書
 notice-mailbox = 一截回程票。票背畫著一輪彎月，旁邊是門框的輪廓。
 notice-coat-rack = 大衣已經收走了，只剩一把舊黑傘安靜地靠在架邊。
 notice-moon-mark-bright = 玄關燈太亮，牆面只看得到淡淡的塗漆痕跡。
-inventory-empty = 尚未取得物品
+inventory-empty = 未攜帶物品
+inventory-paperweight = 黃銅鎮紙
+inventory-book = 精裝書
+inventory-box = 木盒
+inventory-vase = 黃銅瓶
 inventory-key = 黃銅鑰匙 · 一封信
 note-caption = 紙角有一道熟悉的摺痕。
     —— M.

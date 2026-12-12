@@ -132,6 +132,10 @@ pub enum MessageKey {
     CoatRackNote,
     MoonMarkTooBright,
     InventoryEmpty,
+    InventoryPaperweight,
+    InventoryBook,
+    InventoryBox,
+    InventoryVase,
     InventoryKey,
     SafeHint,
 }
@@ -240,6 +244,10 @@ impl MessageKey {
             Self::CoatRackNote => "notice-coat-rack",
             Self::MoonMarkTooBright => "notice-moon-mark-bright",
             Self::InventoryEmpty => "inventory-empty",
+            Self::InventoryPaperweight => "inventory-paperweight",
+            Self::InventoryBook => "inventory-book",
+            Self::InventoryBox => "inventory-box",
+            Self::InventoryVase => "inventory-vase",
             Self::InventoryKey => "inventory-key",
             Self::SafeHint => "safe-hint",
         }

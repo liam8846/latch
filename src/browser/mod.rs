@@ -243,14 +243,10 @@ impl BrowserUi {
             self.dom
                 .text("request-hint", &self.localizer.text(label, None));
         }
-        let inventory = if session.progress == Progress::KeyHeld || session.progress.door_is_open()
-        {
-            MessageKey::InventoryKey
-        } else {
-            MessageKey::InventoryEmpty
-        };
-        self.dom
-            .text("inventory", &self.localizer.message(inventory));
+        self.dom.text(
+            "inventory",
+            &focus.inventory_text(session.progress, &self.localizer),
+        );
         let target = focus
             .0
             .map(|target| self.localizer.message(target.label(session.progress)))
