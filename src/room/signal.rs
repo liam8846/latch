@@ -166,6 +166,19 @@ fn gate(room: &mut Furnisher, palette: &Palette) {
         .entity(slab)
         .insert((Collider::cuboid(1.0, 1.0, 1.0), world_layers()));
     room.commands.entity(pivot).add_child(slab);
+    let plate = room.block([0.89, 1.54, -0.14], [0.51, 0.29, 0.07], &palette.walnut);
+    let amber = room.material([0.94, 0.57, 0.17], 0.28);
+    let blue = room.material([0.16, 0.57, 0.78], 0.28);
+    let diamond = room.block([0.78, 1.54, -0.19], [0.10, 0.10, 0.04], &amber);
+    room.commands.entity(diamond).insert(
+        Transform::from_xyz(0.78, 1.54, -0.19)
+            .with_scale(Vec3::new(0.10, 0.10, 0.04))
+            .with_rotation(Quat::from_rotation_z(std::f32::consts::FRAC_PI_4)),
+    );
+    let circle = room.ellipsoid([1.0, 1.54, -0.19], [0.067, 0.067, 0.032], &blue);
+    room.commands
+        .entity(pivot)
+        .add_children(&[plate, diamond, circle]);
     for y in [0.34, 1.18, 2.13] {
         let band = room.block([0.89, y, -0.085], [1.62, 0.08, 0.055], &palette.brass);
         room.commands.entity(pivot).add_child(band);

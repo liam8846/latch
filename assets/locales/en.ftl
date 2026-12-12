@@ -63,9 +63,9 @@ safe-hint = Enter the four-digit code.
 safe-submit = Turn the bolt
 win-eyebrow = ESCAPE COMPLETE
 win-title = This time, you brought the umbrella.
-win-copy = The shore lights cut through the fog. Two short whistles answer.
-    You take the black umbrella down the steps.
+win-copy = You walk down the steps under the black umbrella.
     Across the gangway, M. holds two steaming cups of tea.
+    “Just in time, for once.”
 win-restart = Return to the study
 win-github = Visit GitHub
 win-footer = LATCH · ALL THREE ROOMS COMPLETE
@@ -174,6 +174,8 @@ letter-copy = Hear those two short whistles? That’s our ferry.
     just as we did during the blackouts.
     When both shore lights shine, I’ll know you’re coming.
 letter-caption = M.
+    Four old stamps on the reverse
+    Harbor ●●   Lighthouse ◆◆   Coast ◆●   Station ●◆
 letter-take = Keep the letter and take the key ↗
 target-letter = Read the unsent letter
 target-photograph = Examine the seaside photograph
@@ -184,7 +186,7 @@ timetable-copy = Platform  I (Harbor):     Outbound 21:40  |  Return 23:10
     Platform III (Coast):     Outbound 21:15  |  Return 23:30
     Platform IV (Station):    Outbound 22:10  |  Return 22:35
 
-    Each platform matches a numbered bolt on the east wall.
+    Four faded smudges of ink mark the margin.
 timetable-caption = Hidden behind a stacked crate, with faint pencil marks along the margin.
 moonmark-eyebrow = SOUTH WALL IN DARKNESS · LUMINOUS PAINT
 moonmark-title = The night keeper’s hand
@@ -197,7 +199,7 @@ error-renderer = Rendering stopped. Reload to try again. If this happens again, 
 error-diagnostics = Diagnostic details
 
 notice-signal-room-entered = The passage opens into a tidal signal room. Two lamps still burn on the wall.
-notice-signal-gate-unlocked = Both receivers light up. The gate to the shore swings open.
+notice-signal-gate-unlocked = Two short whistles answer through the fog. The gate bolt slides free.
 notice-signal-gate-locked = There’s no power at the latch.
 notice-signal-mirror-turned = The mirror clicks into its next position.
 notice-amber-received = The upper amber receiver lights up.
@@ -211,8 +213,8 @@ signal-manual-eyebrow = TIDAL SIGNAL ROOM · WATCH INSTRUCTIONS
 signal-manual-title = Fog watch log
 signal-manual-copy = Upper window, amber. Lower window, blue.
     Seven mirrors replaced last night. Three positions each.
-    Gate relay engaged when both windows lit together.
-signal-manual-caption = M. drew two people sharing an umbrella in the margin.
+    Gate transmitter powered up when both windows lit together.
+signal-manual-caption = Two people under one umbrella. Beneath them, “The ferry answers only the return call.”
 request-hint = Request a hint
 more-hint = Give me another clue
 hint-weight = Where does the brass rod beside the safe lead?
@@ -224,3 +226,15 @@ hint-clock = Recreate the blackout from the letter. Look beside the door.
 hint-route = The numbers on the four levers also appear on the timetable.
 hint-order = Sort the return times from earliest to latest. Pull the corresponding platform levers in that order.
 hint-light = Trace a path backwards from each receiving window.
+notice-relay = Both windows shine. The transmitter on the shore gate clicks on.
+notice-rejected = No answer from the fog.
+relay-label = COASTAL LINE · SHORE TRANSMITTER
+relay-title = Return call
+relay-amber = ◆   Amber
+relay-blue = ●   Blue
+relay-wait = Four stops · Two pulses per stop
+relay-ready = Eight pulses ready
+relay-undo = Undo pulse
+relay-send = Transmit
+hint-relay = Check the letter and timetable at the gate transmitter.
+hint-pairs = Order the stops by return time, then enter each stamp’s pair of symbols.

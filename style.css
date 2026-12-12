@@ -11,3 +11,19 @@
 .error{max-height:90vh;overflow:auto}.error details{margin:20px 0;font-size:12px}.error summary{cursor:pointer;color:var(--brass)}.error pre{max-height:35vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#081516;font:11px/1.6 monospace;user-select:text}.header-actions :disabled{cursor:default;opacity:.5}.win-redirect{margin:-10px 0 20px!important;font-size:11px!important;color:var(--brass)!important;letter-spacing:.08em;min-height:22px}
 
 #paused{max-height:85vh;overflow:auto}#hint-text{min-height:3.6em;line-height:1.8}#request-hint{color:var(--brass);margin:0 0 1.2rem;border:1px solid #b69c665c;padding:.75rem;width:100%}
+
+#relay{width:min(500px,94vw);max-height:84vh;overflow:auto;padding:clamp(24px,4vw,42px);border:1px solid #987e50;background:linear-gradient(145deg,#1e3839,#0c1e22 75%);box-shadow:inset 0 0 0 6px #102325,0 18px 60px #0008}
+#relay h2{margin:13px 0 20px;font-size:clamp(20px,3vw,28px)}
+#relay-slots{display:block;text-align:center;background:#081619;color:#f1d6a3;font:clamp(17px,3.6vw,27px) monospace;letter-spacing:.13em;word-spacing:.25em;padding:16px 0;border:1px solid #baa06866;box-shadow:inset 0 4px 14px #0008}
+.relay-keys{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.relay-keys button{padding:12px 4px;background:#254345;border:1px solid #90a49b66;color:#f4e8d2;font:inherit;font-size:14px;box-shadow:0 3px 0 #071416}
+#relay-amber{color:#ffd892;background:#563c21}
+#relay-blue{color:#aae1fb;background:#173e56}
+#relay-send{background:#d1b17e;color:#172629}
+.relay-keys button:hover,#relay summary:hover{filter:brightness(1.24)}
+.relay-keys button:active{transform:translateY(2px)}
+#relay-status{margin:0;min-height:1.6em;font-size:13px}
+#relay details{border-top:1px solid #ac916950;color:#dcc79f;font-size:13px}
+#relay summary{padding:12px 0;cursor:pointer}
+#relay details p{margin:0 0 12px;padding:12px;background:#e7dcc2;color:#253c37;font:14px/1.75 Georgia,serif}
+#relay-send:disabled{opacity:.42;cursor:default;filter:none}

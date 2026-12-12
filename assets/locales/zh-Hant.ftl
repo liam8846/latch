@@ -60,9 +60,9 @@ safe-hint = 輸入四位數密碼。
 safe-submit = 轉動鎖栓
 win-eyebrow = ESCAPE COMPLETE
 win-title = 這回，換你帶傘。
-win-copy = 岸燈穿過濃霧，渡船又鳴了兩聲短笛。
-    你撐著玄關的黑傘走下石階。
+win-copy = 你撐著玄關的黑傘走下石階。
     跳板那頭，M. 手裡端著兩杯熱茶。
+    「這次，總算趕上了。」
 win-restart = 再回書房
 win-github = 前往 GitHub
 win-footer = LATCH · 全三關通過
@@ -170,7 +170,8 @@ letter-copy = 聽見兩聲短笛了嗎？那是我們的渡船。
     我把回程的記號留在老地方，
     就像從前停電的夜裡一樣。
     等岸上兩盞燈一起亮，我就知道你來了。
-letter-caption = M.
+letter-caption = M. ／ 信紙背面的四枚舊站印
+    港灣 ●●　燈塔 ◆◆　海岸 ◆●　站台 ●◆
 letter-take = 收好信，拿起鑰匙 ↗
 target-letter = 閱讀未寄出的信
 target-photograph = 端詳站台照片
@@ -181,7 +182,7 @@ timetable-copy = 月台  I（港灣）：去程 21:40  ｜  回程 23:10
     月台 III（海岸）：去程 21:15  ｜  回程 23:30
     月台 IV（站台）：去程 22:10  ｜  回程 22:35
 
-    各月台與東牆門栓編號相應。
+    印章處有四道褪色的油墨痕。
 timetable-caption = 原本被木箱擋在牆角，邊緣仍留著鉛筆畫下的記號。
 moonmark-eyebrow = 南牆暗處 · 夜光塗漆
 moonmark-title = 夜班交接簿上的筆跡
@@ -194,7 +195,7 @@ error-renderer = 繪圖已停止。請重新載入再試一次；若仍失敗，
 error-diagnostics = 診斷資訊
 
 notice-signal-room-entered = 門廊通往潮汐信號室。牆上的兩盞燈還亮著。
-notice-signal-gate-unlocked = 兩座接收窗同時亮起，岸邊的閘門開了。
+notice-signal-gate-unlocked = 霧裡傳回兩聲短笛。岸閘的鎖舌縮了回去。
 notice-signal-gate-locked = 門閂沒有通電。
 notice-signal-mirror-turned = 鏡片換了檔位。
 notice-amber-received = 上方的琥珀色接收窗亮了。
@@ -208,8 +209,8 @@ signal-manual-eyebrow = 潮汐信號室 · 值班守則
 signal-manual-title = 霧夜值班紀錄
 signal-manual-copy = 上窗記琥珀，下窗記海藍。
     昨夜換了七面新鏡，轉軸各有三檔。
-    兩窗同亮時，岸閘繼電器吸合正常。
-signal-manual-caption = M. 在頁角畫了一把傘，傘下站著兩個人。
+    兩窗同亮時，岸閘發報器供電正常。
+signal-manual-caption = 頁角畫著兩個人共撐一把傘。底下有一行小字：「歸船只認回程的呼號。」
 request-hint = 請求提示
 more-hint = 再給我一個線索
 hint-weight = 保險箱外的銅桿通往哪裡？
@@ -221,3 +222,15 @@ hint-clock = 試著重現信裡提到的停電之夜，看看門邊。
 hint-route = 四根拉桿上的數字也出現在時刻表上。
 hint-order = 把回程時間從早到晚排列，依序拉下對應的月台編號。
 hint-light = 從接收窗反向想像光線會經過哪些鏡面。
+notice-relay = 兩窗同時亮起。岸閘上的發報器發出一聲輕響。
+notice-rejected = 霧裡沒有回音。
+relay-label = 海濱支線　／　岸閘發報器
+relay-title = 回程呼號
+relay-amber = ◆　琥珀燈
+relay-blue = ●　海藍燈
+relay-wait = 四站　·　每站兩拍
+relay-ready = 八拍就緒
+relay-undo = 撤回一拍
+relay-send = 發報
+hint-relay = 看看岸閘發報器裡夾著的信紙和時刻表。
+hint-pairs = 按回程時間排列四個站名，再依次輸入各站印記的兩個符號。

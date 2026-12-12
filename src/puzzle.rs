@@ -1,4 +1,4 @@
-use crate::signal::SignalBoard;
+use crate::signal::{SignalBoard, Transmission};
 use std::f32::consts::TAU;
 
 pub const REQUIRED_PLATE_MASS_KG: f32 = 1.5;
@@ -69,6 +69,7 @@ pub enum Progress {
     FoyerStep3,
     FrontDoorOpen,
     SignalRoom,
+    RelayPowered,
     SignalGateOpen,
     Escaped,
 }
@@ -84,6 +85,7 @@ pub enum Action {
     PullLever(Lever),
     EnterSignalRoom,
     AlignSignals(SignalBoard),
+    Transmit(Transmission),
     Leave,
     Restart,
 }
@@ -104,6 +106,8 @@ pub enum Reply {
     LeversReset,
     FrontDoorUnlocked,
     SignalRoomEntered,
+    RelayPowered,
+    CallRejected,
     SignalGateUnlocked,
     Escaped,
     Restarted,
@@ -125,6 +129,7 @@ impl Progress {
             }
             Self::FrontDoorOpen => ("hint-cross", "objective-front-door"),
             Self::SignalRoom => ("hint-light", "objective-signal-room"),
+            Self::RelayPowered => ("hint-relay", "hint-pairs"),
             Self::SignalGateOpen | Self::Escaped => ("hint-cross", "objective-signal-gate"),
         }
     }
@@ -173,8 +178,12 @@ impl Progress {
                 (Self::SignalRoom, Reply::SignalRoomEntered)
             }
             (Self::SignalRoom, Action::AlignSignals(board)) if board.is_aligned() => {
+                (Self::RelayPowered, Reply::RelayPowered)
+            }
+            (Self::RelayPowered, Action::Transmit(call)) if call.matches_return() => {
                 (Self::SignalGateOpen, Reply::SignalGateUnlocked)
             }
+            (Self::RelayPowered, Action::Transmit(_)) => (Self::RelayPowered, Reply::CallRejected),
             (Self::SignalGateOpen, Action::Leave) => (Self::Escaped, Reply::Escaped),
             _ => (*self, Reply::Unchanged),
         };
@@ -227,7 +236,11 @@ impl Progress {
     pub fn front_door_is_open(self) -> bool {
         matches!(
             self,
-            Self::FrontDoorOpen | Self::SignalRoom | Self::SignalGateOpen | Self::Escaped
+            Self::FrontDoorOpen
+                | Self::SignalRoom
+                | Self::RelayPowered
+                | Self::SignalGateOpen
+                | Self::Escaped
         )
     }
 
@@ -271,7 +284,7 @@ pub fn parse_code(input: &str) -> Option<[u8; 4]> {
 mod tests {
     use super::*;
 
-    const ALL_STAGES: [Progress; 14] = [
+    const ALL_STAGES: [Progress; 15] = [
         Progress::Searching,
         Progress::LatchReleased,
         Progress::SafeOpen,
@@ -284,6 +297,7 @@ mod tests {
         Progress::FoyerStep3,
         Progress::FrontDoorOpen,
         Progress::SignalRoom,
+        Progress::RelayPowered,
         Progress::SignalGateOpen,
         Progress::Escaped,
     ];
@@ -319,6 +333,11 @@ mod tests {
     #[test]
     fn player_completes_all_three_rooms_then_restarts() {
         use crate::signal::Mirror;
+        use crate::signal::Signal::{Amber, Blue};
+        let mut call = Transmission::default();
+        for pulse in [Blue, Amber, Amber, Amber, Blue, Blue, Amber, Blue] {
+            call.push(pulse);
+        }
         let mut aligned = SignalBoard::default();
         for (mirror, turns) in Mirror::ALL.into_iter().zip([2, 2, 0, 1, 2, 1, 0]) {
             for _ in 0..turns {
@@ -347,7 +366,15 @@ mod tests {
                 Action::AlignSignals(SignalBoard::default()),
                 Reply::Unchanged,
             ),
-            (Action::AlignSignals(aligned), Reply::SignalGateUnlocked),
+            (Action::Transmit(call), Reply::Unchanged),
+            (Action::AlignSignals(aligned), Reply::RelayPowered),
+            (Action::Leave, Reply::Unchanged),
+            (
+                Action::Transmit(Transmission::default()),
+                Reply::CallRejected,
+            ),
+            (Action::Transmit(call), Reply::SignalGateUnlocked),
+            (Action::Transmit(call), Reply::Unchanged),
             (Action::Leave, Reply::Escaped),
             (Action::Restart, Reply::Restarted),
         ] {
@@ -468,6 +495,7 @@ mod tests {
                     progress,
                     Progress::FrontDoorOpen
                         | Progress::SignalRoom
+                        | Progress::RelayPowered
                         | Progress::SignalGateOpen
                         | Progress::Escaped
                 )
@@ -486,6 +514,7 @@ mod tests {
                         | Progress::FoyerStep3
                         | Progress::FrontDoorOpen
                         | Progress::SignalRoom
+                        | Progress::RelayPowered
                         | Progress::SignalGateOpen
                         | Progress::Escaped
                 )

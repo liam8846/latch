@@ -219,6 +219,7 @@ pub fn act(
                 session.progress.apply(Action::Restart);
                 session.clock = ClockFace::default();
                 session.signal_board = SignalBoard::default();
+                session.call = Default::default();
                 session.screen = Screen::Playing;
                 session.notify(MessageKey::Restarted, SoundCue::Start);
                 world.reset.0 = true;
@@ -237,6 +238,23 @@ pub fn act(
             }
             UiCommand::Begin | UiCommand::Resume | UiCommand::Close => {
                 session.screen = Screen::Playing;
+            }
+            UiCommand::Pulse(signal) if session.screen == Screen::Relay => {
+                session.call.push(signal)
+            }
+            UiCommand::UndoPulse if session.screen == Screen::Relay => session.call.undo(),
+            UiCommand::Transmit if session.screen == Screen::Relay => {
+                let call = session.call;
+                match session.progress.apply(Action::Transmit(call)) {
+                    Reply::SignalGateUnlocked => {
+                        session.screen = Screen::Playing;
+                        session.notify(MessageKey::SignalGateUnlocked, SoundCue::Ferry);
+                    }
+                    Reply::CallRejected => {
+                        session.notify(MessageKey::CallRejected, SoundCue::Wrong)
+                    }
+                    _ => {}
+                }
             }
             UiCommand::SubmitCode(code) if session.screen == Screen::Safe => {
                 match code.map(|code| session.progress.apply(Action::EnterCode(code))) {
@@ -426,6 +444,10 @@ fn interact(session: &mut Session, world: &mut WorldAct, target: Option<FocusTar
             session.screen = Screen::Inspect(Exhibit::SignalManual);
         }
         Some(FocusTarget::Static(Target::SignalGate)) => {
+            if session.progress == Progress::RelayPowered {
+                session.screen = Screen::Relay;
+                return;
+            }
             let message = if session.progress.signal_gate_is_open() {
                 MessageKey::ObjectiveSignalGate
             } else {
@@ -445,8 +467,8 @@ fn turn_signal_mirror(session: &mut Session, mirror: Mirror) {
     let [amber, blue] = Signal::ALL.map(|signal| session.signal_board.trace(signal).received);
     session.signal_board.turn(mirror);
     let board = session.signal_board;
-    if session.progress.apply(Action::AlignSignals(board)) == Reply::SignalGateUnlocked {
-        session.notify(MessageKey::SignalGateUnlocked, SoundCue::Unlock);
+    if session.progress.apply(Action::AlignSignals(board)) == Reply::RelayPowered {
+        session.notify(MessageKey::RelayPowered, SoundCue::Chime);
     } else if !amber && board.trace(Signal::Amber).received {
         session.notify(MessageKey::AmberReceived, SoundCue::Chime);
     } else if !blue && board.trace(Signal::Blue).received {

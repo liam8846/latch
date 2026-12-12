@@ -1,6 +1,6 @@
 use super::{BrowserCommand, audio::Audio, dom::Dom};
 use crate::session::{Screen, SoundCue, UiCommand};
-use latch::{i18n::Locale, puzzle::parse_code};
+use latch::{i18n::Locale, puzzle::parse_code, signal::Signal};
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
@@ -63,6 +63,11 @@ pub fn bind(
         )?);
     }
     for (id, command, enter) in [
+        ("relay-close", UiCommand::Close, true),
+        ("relay-amber", UiCommand::Pulse(Signal::Amber), false),
+        ("relay-blue", UiCommand::Pulse(Signal::Blue), false),
+        ("relay-undo", UiCommand::UndoPulse, false),
+        ("relay-send", UiCommand::Transmit, false),
         ("begin", UiCommand::Begin, true),
         ("resume", UiCommand::Resume, true),
         ("restart-paused", UiCommand::Restart, true),
@@ -81,6 +86,12 @@ pub fn bind(
         listeners.push(Listener::new(dom.get(id), "click", move |_| {
             if failed.get() {
                 return;
+            }
+            if let UiCommand::Pulse(pulse) = command {
+                audio.borrow_mut().cue(match pulse {
+                    Signal::Amber => SoundCue::Tap,
+                    Signal::Blue => SoundCue::Chime,
+                });
             }
             if command == UiCommand::Pause {
                 audio.borrow_mut().silence();
@@ -293,12 +304,12 @@ fn request_lock(canvas: &HtmlElement) {
 fn trap_focus(document: &Document, screen: Screen, key: &KeyboardEvent) {
     if !matches!(
         screen,
-        Screen::Paused | Screen::Inspect(_) | Screen::Safe | Screen::Won
+        Screen::Paused | Screen::Inspect(_) | Screen::Safe | Screen::Relay | Screen::Won
     ) {
         return;
     }
     let selector = format!(
-        "#{} a[href]:not([hidden]), #{} button:not([hidden]), #{} input, .header-actions button:not([hidden]), .header-actions select",
+        "#{} a[href]:not([hidden]), #{} button:not([hidden]):not([disabled]), #{} input, #relay:not([hidden]) summary, .header-actions button:not([hidden]), .header-actions select",
         screen.id(),
         screen.id(),
         screen.id()

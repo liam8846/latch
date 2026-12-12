@@ -79,6 +79,38 @@ pub struct SignalBoard {
     orientations: [Orientation; Mirror::ALL.len()],
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Transmission {
+    pulses: [Option<Signal>; 8],
+}
+
+impl Transmission {
+    /// 依序記錄四站的雙燈信號。滿八拍後忽略額外輸入。
+    pub fn push(&mut self, signal: Signal) {
+        if let Some(slot) = self.pulses.iter_mut().find(|slot| slot.is_none()) {
+            *slot = Some(signal);
+        }
+    }
+
+    /// 撤回最近一拍，空白時保持原狀。
+    pub fn undo(&mut self) {
+        if let Some(slot) = self.pulses.iter_mut().rev().find(|slot| slot.is_some()) {
+            *slot = None;
+        }
+    }
+
+    /// 依序讀取每一拍，空格代表尚未輸入。
+    pub fn pulses(&self) -> &[Option<Signal>; 8] {
+        &self.pulses
+    }
+
+    /// 依回程站序 IV、II、I、III 比對信尾的燈號，整段送出才判定。
+    pub fn matches_return(self) -> bool {
+        use Signal::{Amber, Blue};
+        self.pulses == [Blue, Amber, Amber, Amber, Blue, Blue, Amber, Blue].map(Some)
+    }
+}
+
 pub struct Route {
     pub points: Vec<Cell>,
     pub received: bool,
@@ -174,6 +206,33 @@ mod tests {
             }
         }
         assert_eq!(board, SignalBoard::default());
+    }
+
+    #[test]
+    fn only_one_complete_call_works_and_corrections_preserve_prefix() {
+        let mut accepted = 0;
+        for bits in 0..256 {
+            let mut call = Transmission::default();
+            call.undo();
+            for bit in 0..8 {
+                assert!(!call.matches_return());
+                let prefix = call;
+                let pulse = if bits & (1 << bit) == 0 {
+                    Signal::Amber
+                } else {
+                    Signal::Blue
+                };
+                call.push(pulse);
+                call.undo();
+                assert_eq!(call, prefix);
+                call.push(pulse);
+            }
+            let full = call;
+            call.push(Signal::Blue);
+            assert_eq!(call, full);
+            accepted += usize::from(call.matches_return());
+        }
+        assert_eq!(accepted, 1);
     }
 
     #[test]

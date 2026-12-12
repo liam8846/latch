@@ -99,6 +99,9 @@ impl BrowserUi {
                     }
                 }
                 BrowserCommand::Game(command) if !self.failed.get() => {
+                    if command == UiCommand::UndoPulse && self.screen.get() == Screen::Relay {
+                        self.toast = None;
+                    }
                     commands.0.push_back(command)
                 }
                 BrowserCommand::Game(_) => {}
@@ -146,7 +149,7 @@ impl BrowserUi {
         let screen = session.screen.id();
         attribute(&self.dom.root, "data-screen", screen);
         self.dom.hidden("loading", true);
-        for name in ["intro", "paused", "inspect", "safe", "won"] {
+        for name in ["intro", "paused", "inspect", "safe", "relay", "won"] {
             self.dom.hidden(name, name != screen);
         }
         self.dom.hidden("shade", session.screen == Screen::Playing);
@@ -177,6 +180,38 @@ impl BrowserUi {
         self.dom.text("toast", &toast);
         self.dom
             .text("safe-message", &self.localizer.message(self.safe_message));
+        if session.screen == Screen::Relay {
+            let mut sequence = String::with_capacity(30);
+            for (index, pulse) in session.call.pulses().iter().enumerate() {
+                if index > 0 && index % 2 == 0 {
+                    sequence.push(' ');
+                }
+                sequence.push(match pulse {
+                    Some(latch::signal::Signal::Amber) => '◆',
+                    Some(latch::signal::Signal::Blue) => '●',
+                    None => '·',
+                });
+            }
+            let send = self.dom.get("relay-send");
+            if session.call.pulses().contains(&None) {
+                attribute(send, "disabled", "");
+            } else if send.has_attribute("disabled") {
+                let _ = send.remove_attribute("disabled");
+            }
+            self.dom.text("relay-slots", &sequence);
+            let status = if session.call.pulses().contains(&None) {
+                "relay-wait"
+            } else if self
+                .toast
+                .is_some_and(|(message, _)| message == MessageKey::CallRejected)
+            {
+                "notice-rejected"
+            } else {
+                "relay-ready"
+            };
+            self.dom
+                .text("relay-status", &self.localizer.text(status, None));
+        }
         if session.screen == Screen::Paused {
             let (subtle, direct) = session.progress.hints();
             let key = match self.hint_level {
@@ -277,6 +312,12 @@ impl BrowserUi {
             Screen::Paused => Some(self.dom.get("resume")),
             Screen::Inspect(_) => Some(self.dom.get("close-inspect")),
             Screen::Won => Some(self.dom.get("restart-won")),
+            Screen::Relay => {
+                for id in ["relay-letter", "relay-table"] {
+                    let _ = self.dom.get(id).remove_attribute("open");
+                }
+                Some(self.dom.get("relay-amber"))
+            }
             Screen::Safe => {
                 self.dom.code.set_value("");
                 self.safe_message = MessageKey::SafeHint;

@@ -21,7 +21,7 @@ impl MusicScene {
     fn from_session(session: &Session) -> Self {
         match session.screen {
             Screen::Intro | Screen::Paused => Self::Silent,
-            Screen::Inspect(_) | Screen::Safe => Self::Reading,
+            Screen::Inspect(_) | Screen::Safe | Screen::Relay => Self::Reading,
             Screen::Won => Self::Departure,
             Screen::Playing
                 if session.progress == Progress::KeyHeld || session.progress.door_is_open() =>
@@ -190,7 +190,13 @@ impl Audio {
             SoundCue::Unlock => &[(69, 0.0), (76, 0.12)],
             SoundCue::Chime => &[(53, 0.0), (60, 0.28), (65, 0.56)],
             SoundCue::Key => &[],
-            SoundCue::Begin | SoundCue::Start => &[(62, 0.0)],
+            SoundCue::Begin | SoundCue::Start | SoundCue::Ferry => {
+                let now = synthesis.context.current_time();
+                for delay in [0.08, 0.64] {
+                    let _ = synthesis.whistle(now + delay);
+                }
+                return;
+            }
             SoundCue::Tap => &[(64, 0.0)],
         };
         let now = synthesis.context.current_time();
@@ -273,6 +279,43 @@ impl Synthesis {
             .music
             .gain()
             .set_target_at_time(level, self.context.current_time(), 0.15);
+    }
+
+    /// 用低音與泛音合成船笛，每聲長 0.45 秒，沿用可在暫停時切斷的音訊圖。
+    fn whistle(&mut self, start: f64) -> Result<(), JsValue> {
+        let fundamental = self.context.create_oscillator()?;
+        let harmonic = self.context.create_oscillator()?;
+        let overtone = self.context.create_gain()?;
+        let gain = self.context.create_gain()?;
+        overtone.gain().set_value(0.29);
+        harmonic.connect_with_audio_node(&overtone)?;
+        overtone.connect_with_audio_node(&gain)?;
+        fundamental.connect_with_audio_node(&gain)?;
+        gain.connect_with_audio_node(&self.master)?;
+        let end = start + 0.45;
+        gain.gain().set_value_at_time(0.0, start)?;
+        gain.gain()
+            .linear_ramp_to_value_at_time(0.054, start + 0.065)?;
+        gain.gain()
+            .linear_ramp_to_value_at_time(0.045, start + 0.30)?;
+        gain.gain().linear_ramp_to_value_at_time(0.0, end)?;
+        for (oscillator, pitch) in [(&fundamental, 174.6), (&harmonic, 351.0)] {
+            oscillator
+                .frequency()
+                .set_value_at_time(pitch * 0.97, start)?;
+            oscillator
+                .frequency()
+                .linear_ramp_to_value_at_time(pitch, start + 0.08)?;
+            oscillator.start_with_when(start)?;
+            oscillator.stop_with_when(end)?;
+        }
+        self.voices.push(Voice {
+            oscillators: [fundamental, harmonic],
+            gain,
+            overtone,
+            end,
+        });
+        Ok(())
     }
 
     /// 以兩條正弦諧波與衰減包絡合成柔鍵盤；時間是 AudioContext 絕對秒。

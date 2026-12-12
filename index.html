@@ -51,6 +51,23 @@
     <section id="safe" class="dialog panel safe-panel" hidden role="dialog" aria-modal="true" aria-labelledby="safe-title">
       <button id="close-safe" class="close" data-l10n-aria="safe-close" aria-label="離開保險箱">×</button><span class="eyebrow" data-l10n="safe-eyebrow">BRASS & MEMORY · No. 047</span><h2 id="safe-title" data-l10n="safe-title">四位數的回憶</h2><p data-l10n="safe-copy">輸入保險箱的四位數密碼。</p><form id="code-form"><label class="sr-only" for="code" data-l10n="code-label">四位數密碼</label><input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="····" required aria-describedby="safe-message"><p id="safe-message" role="status">線索也許就在書桌上。</p><button type="submit" class="primary"><span data-l10n="safe-submit">轉動鎖栓</span> <span>↗</span></button></form>
     </section>
+    <section id="relay" class="dialog panel" hidden role="dialog" aria-modal="true" aria-labelledby="relay-title">
+      <button id="relay-close" class="close" data-l10n-aria="inspect-close">×</button>
+      <span class="eyebrow" data-l10n="relay-label"></span>
+      <h2 id="relay-title" data-l10n="relay-title"></h2>
+      <output id="relay-slots" aria-live="polite"></output>
+      <div class="relay-keys">
+        <button id="relay-amber" data-l10n="relay-amber"></button>
+        <button id="relay-blue" data-l10n="relay-blue"></button>
+      </div>
+      <p id="relay-status" role="status"></p>
+      <div class="relay-keys">
+        <button id="relay-undo" data-l10n="relay-undo"></button>
+        <button id="relay-send" data-l10n="relay-send"></button>
+      </div>
+      <details id="relay-letter"><summary data-l10n="letter-eyebrow"></summary><p class="multiline" data-l10n="letter-caption"></p></details>
+      <details id="relay-table"><summary data-l10n="timetable-title"></summary><p class="multiline" data-l10n="timetable-copy"></p></details>
+    </section>
     <section id="won" class="dialog panel win-panel" hidden role="dialog" aria-modal="true" aria-labelledby="win-title"><span class="eyebrow" data-l10n="win-eyebrow">CHAPTER COMPLETE</span><div class="win-symbol">⌑</div><h2 id="win-title" class="multiline" data-l10n="win-title">有些門，
 為記得的人而開。</h2><p class="multiline" data-l10n="win-copy">你離開了午夜書房。
 而那盞燈，會替下一個人留下。</p><a id="visit-github" href="https://github.com/liam8846" class="primary"><span data-l10n="win-github">前往 GitHub</span> <span>↗</span></a><button id="restart-won" class="secondary" data-l10n="win-restart">再回書房</button><small data-l10n="win-footer">LATCH · 第一章完</small></section>

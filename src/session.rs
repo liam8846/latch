@@ -2,7 +2,7 @@ use bevy::prelude::*;
 use latch::{
     i18n::MessageKey,
     puzzle::{ClockFace, Progress},
-    signal::SignalBoard,
+    signal::{Signal, SignalBoard, Transmission},
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -23,6 +23,7 @@ pub enum Screen {
     Paused,
     Inspect(Exhibit),
     Safe,
+    Relay,
     Won,
 }
 
@@ -34,6 +35,7 @@ impl Screen {
             Self::Playing => "playing",
             Self::Paused => "paused",
             Self::Inspect(_) => "inspect",
+            Self::Relay => "relay",
             Self::Safe => "safe",
             Self::Won => "won",
         }
@@ -49,6 +51,7 @@ pub enum SoundCue {
     Unlock,
     Chime,
     Key,
+    Ferry,
     Win,
 }
 
@@ -62,6 +65,7 @@ pub struct Notice {
 pub struct Session {
     pub progress: Progress,
     pub clock: ClockFace,
+    pub call: Transmission,
     pub signal_board: SignalBoard,
     pub screen: Screen,
     pub notice: Option<Notice>,
@@ -93,6 +97,9 @@ pub enum UiCommand {
     Pause,
     Restart,
     Interact,
+    Pulse(Signal),
+    UndoPulse,
+    Transmit,
     SubmitCode(Option<[u8; 4]>),
     TakeKey,
     Failure,
