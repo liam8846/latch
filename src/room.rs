@@ -336,7 +336,7 @@ pub fn animate(
         .map_or(0.0, |(plate, transform)| {
             ((plate.base_y - transform.translation.y) / plate.travel).clamp(0.0, 1.0)
         });
-    let tilt = Quat::from_rotation_x(0.18 + (-0.04 - 0.18) * ratio);
+    let tilt = Quat::from_rotation_x(-0.145 * (1.0 - ratio));
     for mut transform in &mut mechanisms.1 {
         if transform.rotation.angle_between(tilt) > 1e-4 {
             transform.rotation = tilt;

@@ -270,21 +270,38 @@ pub(super) fn balance_corner(room: &mut Furnisher, assets: &AssetServer, palette
     room.cylinder([3.80, 0.87, 0.14], 0.06, 0.04, brass);
     room.ellipsoid([3.80, 1.32, 0.14], [0.032, 0.042, 0.032], brass);
 
+    let dial = room.material([0.84, 0.76, 0.57], 0.0);
+    room.block([3.768, 1.167, 0.14], [0.018, 0.072, 0.108], walnut);
+    room.block([3.756, 1.167, 0.14], [0.009, 0.058, 0.098], &dial);
+    for tick in -3..=3 {
+        let height = if tick == 0 { 0.03 } else { 0.014 };
+        room.block(
+            [3.75, 1.142 + height / 2.0, 0.14 + tick as f32 * 0.013],
+            [0.004, height, 0.003],
+            ink,
+        );
+    }
     let beam = room
         .commands
         .spawn((
-            Transform::from_xyz(3.80, 1.28, 0.14).with_rotation(Quat::from_rotation_x(0.18)),
+            Transform::from_xyz(3.80, 1.28, 0.14).with_rotation(Quat::from_rotation_x(-0.145)),
             Visibility::default(),
             BalanceBeam,
         ))
         .id();
     let arm = room.block([0.0, 0.0, 0.0], [0.026, 0.028, 0.58], brass);
-    let pointer = room.block([0.0, -0.055, 0.0], [0.012, 0.10, 0.012], brass);
+    let needle = room.material([0.51, 0.065, 0.028], 0.32);
+    let pointer = room.block([-0.057, -0.062, 0.0], [0.008, 0.125, 0.005], &needle);
+    let axle = room.block([-0.03, 0.0, 0.0], [0.063, 0.014, 0.014], brass);
+    for z in [-0.28, 0.28] {
+        let yoke = room.block([0.0, 0.0, z], [0.19, 0.014, 0.014], brass);
+        room.commands.entity(beam).add_child(yoke);
+    }
     let north_cap = room.ellipsoid([0.0, 0.0, -0.28], [0.02, 0.02, 0.02], brass);
     let south_cap = room.ellipsoid([0.0, 0.0, 0.28], [0.02, 0.02, 0.02], brass);
     room.commands
         .entity(beam)
-        .add_children(&[arm, pointer, north_cap, south_cap]);
+        .add_children(&[arm, axle, pointer, north_cap, south_cap]);
 
     let north_pan = room
         .commands
@@ -293,15 +310,15 @@ pub(super) fn balance_corner(room: &mut Furnisher, assets: &AssetServer, palette
             Visibility::default(),
             BalanceCounterPan {
                 low_y: 0.92,
-                high_y: 1.01,
+                high_y: 0.96,
             },
         ))
         .id();
     let north_dish = room.cylinder([0.0, 0.0, 0.0], 0.135, 0.022, brass);
     let north_weight = room.cylinder([0.0, 0.058, 0.0], 0.055, 0.095, brass);
     let north_knob = room.cylinder([0.0, 0.118, 0.0], 0.02, 0.028, brass);
-    let north_rod_a = room.cylinder([-0.08, 0.16, 0.0], 0.005, 0.30, brass);
-    let north_rod_b = room.cylinder([0.08, 0.16, 0.0], 0.005, 0.30, brass);
+    let north_rod_a = room.cylinder([-0.08, 0.16, 0.0], 0.005, 0.32, brass);
+    let north_rod_b = room.cylinder([0.08, 0.16, 0.0], 0.005, 0.32, brass);
     room.commands.entity(north_pan).add_children(&[
         north_dish,
         north_weight,
@@ -323,20 +340,28 @@ pub(super) fn balance_corner(room: &mut Furnisher, assets: &AssetServer, palette
                 center: Vec3::new(3.80, 1.00, 0.42),
                 half: Vec3::new(0.18, 0.06, 0.18),
                 base_y: 1.00,
-                travel: 0.075,
+                travel: 0.04,
             },
         ))
         .id();
     let south_dish = room.cylinder([0.0, 0.0, 0.0], 0.155, 0.024, brass);
-    let south_rim = room.cylinder([0.0, 0.015, 0.0], 0.162, 0.012, brass);
-    let south_rod_a = room.cylinder([-0.09, 0.145, 0.0], 0.005, 0.28, brass);
-    let south_rod_b = room.cylinder([0.09, 0.145, 0.0], 0.005, 0.28, brass);
-    room.commands.entity(south_pan).add_children(&[
-        south_dish,
-        south_rim,
-        south_rod_a,
-        south_rod_b,
-    ]);
+    for (pan, radius) in [(north_pan, 0.135), (south_pan, 0.155)] {
+        let rim = room.meshes.add(Torus::new(radius - 0.008, radius + 0.002));
+        let edge = room
+            .commands
+            .spawn((
+                Mesh3d(rim),
+                MeshMaterial3d(brass.clone()),
+                Transform::from_xyz(0.0, 0.013, 0.0),
+            ))
+            .id();
+        room.commands.entity(pan).add_child(edge);
+    }
+    let south_rod_a = room.cylinder([-0.09, 0.16, 0.0], 0.005, 0.32, brass);
+    let south_rod_b = room.cylinder([0.09, 0.16, 0.0], 0.005, 0.32, brass);
+    room.commands
+        .entity(south_pan)
+        .add_children(&[south_dish, south_rod_a, south_rod_b]);
 
     room.block([3.78, 0.832, 0.74], [0.22, 0.06, 0.16], walnut);
     room.block([3.78, 0.864, 0.74], [0.19, 0.008, 0.13], ink);
