@@ -534,3 +534,6 @@ fn toggle_light(
         session.notify(if on { on_message } else { off_message }, SoundCue::Tap);
     }
 }
+
+#[cfg(test)]
+mod tests;

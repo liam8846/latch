@@ -7,6 +7,8 @@ use bevy::time::TimeUpdateStrategy;
 use latch::i18n::{Locale, Localizer};
 use std::time::Duration;
 
+mod mechanisms;
+
 /// 建立無頭 Avian3D 測試 App，以固定 60Hz 手動步長驅動物理與互動系統。
 fn test_app() -> App {
     let mut app = App::new();
