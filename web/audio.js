@@ -67,12 +67,15 @@ const effects=(()=>{
      return false
    }finally{button.disabled=false}
  }
- function round(seats,loser,motion){
+ function round(seats,loser,motion,elapsed=0){
+   function cue(name,time,...args){
+     if(time+0.15>=elapsed)play(name,Math.max(0,time-elapsed),...args)
+   }
    stopActions()
    if(!enabled||document.hidden)return
    const reveal=loser>=0
-   if(!reveal)play('Shake',0,.82,-.17)
-   if(reveal)play('Lift',0,.78,-.16)
+   if(!reveal)cue('Shake',0,.82,-.17)
+   if(reveal)cue('Lift',0,.78,-.16)
    const hits=[]
    seats.forEach(({path,group},i)=>{
      if(!group.visible||Boolean(i)!==reveal)return
@@ -88,16 +91,16 @@ const effects=(()=>{
      if(selected.length===5)break
    }
    const start=reveal?.26:motion?1.36:1.1
-   if(!seats.length)play('Clack',start,.33)
+   if(!seats.length)cue('Clack',start,.33)
    for(const {at,speed,pan} of selected){
      const level=Math.min(1,speed/8)
-     play('Clack',start+at,.085+.265*level,pan,.91+level*.14)
+     cue('Clack',start+at,.085+.265*level,pan,.91+level*.14)
    }
    if(loser>0){
      // Grip at 1.55 s, touch the lip at 2.41 s, lower at 3.73 s.
      const pan=(loser-2)*.35
-     play('Gulp',motion?2.24:1.05,.65,pan)
-     play('Lift',motion?4.67:2.5,.28,pan,.94,.854)
+     cue('Gulp',motion?2.24:1.05,.65,pan)
+     cue('Lift',motion?4.67:2.5,.28,pan,.94,.854)
    }
  }
  function peek(cover){

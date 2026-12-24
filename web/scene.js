@@ -280,16 +280,20 @@ function createTable(canvas,onPeek){
        if(i)gone[i-1]=!hand.length
        if(!hand.length)return
        if(deal){
-         seat.path=castDice(crypto.getRandomValues(new Uint32Array(1))[0])
+         seat.path=castDice(game.pathSeed?.(i)??crypto.getRandomValues(new Uint32Array(1))[0])
        }
        seat.dice.forEach(({d},j)=>{
          if(hand[j])d.material=labelDice(sides[hand[j]],seat.path.tops[j]).map(n=>
              shown&&hand[j]===game.face()&&n===game.face()?lit[n]:ivory[n])
        })
      })
-     stamp=performance.now()
-     seats.forEach((seat,i)=>{if(deal||i)seat.time=stamp})
-     effects.round(seats,lost,motion)
+     const elapsed=game.elapsed?.()??0
+     stamp=performance.now()-elapsed
+     seats.forEach((seat,i)=>{
+       if(deal||i)seat.time=stamp
+       if(game.remote&&shown&&!i)seat.time=stamp-5000
+     })
+     effects.round(seats,lost,motion,elapsed/1000)
      draw()
    },
    restartThrow(){

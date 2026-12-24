@@ -4,6 +4,7 @@ const duel=(()=>{
  const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
  const storage='latch.duel.v1'
  const roomCode=/^[A-HJ-NP-Z2-9]{8}$/
+ let offset=Infinity
  let invitation=''
  const errors={FULL:'房間已滿（4 人）',STARTED:'對戰已開始，請等下一桌',NOT_FOUND:'找不到房間，請確認房號',EXPIRED:'座位已失效',
    NAME:'請使用 1–12 字的中英文、數字、空格或底線',EXISTS:'房號已使用，請重新建房',
@@ -100,7 +101,7 @@ const duel=(()=>{
    $('#linkFallback').hidden=true
    if(!text)clearInvitation()
    if(ws){const old=ws;ws=null;old.close()}
-   state=session=null;pending=false;attempts=0;store()
+   offset=Infinity;state=session=null;pending=false;attempts=0;store()
    $('#multiplayer').textContent='多人連線'
    $('#reset').hidden=false;$('#clock').hidden=true
    names.splice(1,3,'赤狐','夜鴉','灰狼')
@@ -132,6 +133,9 @@ const duel=(()=>{
    })
    const total=s.losses.filter(n=>n<2).length*5
    return {
+     // The public clock seeds cosmetic trajectories only, never die values.
+     pathSeed:i=>(s.dealtAt+Math.imul(seats[i]+1,0x9e3779b1))>>>0,
+     elapsed:()=>Math.max(0,performance.now()-offset-((s.result?s.revealedAt:s.dealtAt)??s.now)),
      remote:true,timeout:s.result?.timeout,finished:s.phase==='Finished',
      free(){},turn:()=>local(s.turn),round:()=>s.round,
      count:()=>s.bid?.count??0,face:()=>s.bid?.face??0,bidder:()=>local(s.bid?.seat??0),
@@ -167,7 +171,11 @@ const duel=(()=>{
      }else delete session.outbox
    }
    ws.resuming=false
-   deadline=performance.now()+s.deadline-s.now
+   const received=performance.now()
+   const transit=ws.helloAt?Math.min(500,(received-ws.helloAt)/2):0
+   ws.helloAt=0
+   offset=Math.min(offset,received-s.now-transit)
+   deadline=offset+s.deadline
    store()
    $('#multiplayer').textContent=session.code;$('#reset').hidden=true
    if(s.phase==='Lobby'){if(game.remote){names.splice(1,3,'赤狐','夜鴉','灰狼');start();$('#clock').hidden=true}lobby();show();return}
@@ -176,11 +184,11 @@ const duel=(()=>{
      if(game.remote)controls()
      clock();return
    }
-   const newRoll=!game.remote||prev?.round!==s.round||prev?.phase==='Finished'&&s.phase==='Bidding'
+   const newRoll=!game.remote||prev?.match!==s.match||prev?.round!==s.round||prev?.phase==='Finished'&&s.phase==='Bidding'
    if($('#lobby').open&&s.phase!=='Finished')$('#lobby').close()
    game.free();game=asGame(s)
    if(newRoll)fresh()
-   else if(s.phase!=='Finished'||prev?.phase==='Bidding')render()
+   else if(s.phase==='Bidding'||prev?.phase==='Bidding')render()
    if(s.phase==='Finished'){
      $('#next').hidden=false;$('#next').textContent='再玩一局';$('#next').onclick=open
      if($('#lobby').open)lobby()
@@ -201,7 +209,11 @@ const duel=(()=>{
      else socket.send('ping')
    },15000)
    const watchdog=setTimeout(()=>socket.close(),9000)
-   socket.onopen=()=>socket.send(JSON.stringify({type,name:session.name,token:session.token}))
+   socket.onopen=()=>{
+     if(socket!==ws)return
+     socket.helloAt=performance.now()
+     socket.send(JSON.stringify({type,name:session.name,token:session.token}))
+   }
    socket.onmessage=e=>{
      if(socket!==ws)return
      clearTimeout(watchdog)

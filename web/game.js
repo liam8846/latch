@@ -59,7 +59,7 @@ function render(){
  const watching=game.remote&&!game.dice(0).length
  table?.turn(reveal?-1:actor)
  if(roll||reveal){
-   if(!table)effects.round([],loser,false)
+   if(!table)effects.round([],loser,false,(game.elapsed?.()??0)/1000)
    covered=false;$('#peek').textContent='蓋骰'
    $('#mine').classList.remove('covered')
    table?.update(game,roll)
