@@ -1,0 +1,17 @@
+#multiplayer,#clock{color:#f3ce8b;font-weight:700;white-space:nowrap}
+#multiplayer{border-color:#bc955d;letter-spacing:1px}
+#clock{margin-left:12px}
+#lobby{text-align:center;background:linear-gradient(145deg,#1e332e,#0d1919);box-shadow:0 18px 80px #000b}
+#lobby button,#lobby input{width:100%;min-height:44px;margin:5px 0}
+#lobby label{display:block;text-align:left;color:#e0c99e;font-size:14px}
+#lobby input{background:#061614;border:1px solid #886e49;border-radius:8px;color:#fff4dd;padding:8px 14px;font:inherit;font-size:16px}
+#lobby .line{margin:10px 0}
+#code{text-transform:uppercase;letter-spacing:3px}
+#copy{color:#ffdb98;font:bold 26px monospace;letter-spacing:5px;user-select:text}
+#members p{border-bottom:1px solid #dbc49d33;text-align:left;padding:7px 0;margin:4px}
+#network{font-size:14px;color:#ffda97;min-height:1.6em;margin:8px auto}
+#back{background:transparent}
+#seats .seat:only-child{width:min(100%,380px);top:0}
+@media(max-width:800px){header span{display:none}}
+@media(max-width:550px){header b,header svg{display:none}header{justify-content:space-between}header #sfx{margin:0}header button{font-size:12px;white-space:nowrap;padding:6px 3px}#multiplayer{letter-spacing:0}}
+

@@ -32,7 +32,7 @@ function fresh(){
  render()
 }
 function controls(){
- const human=game.turn()===0 && game.loser()<0
+ const human=game.turn()===0 && game.loser()<0 && (!game.remote||duel.canPlay())
  const allowed=n=>dots.some((_,f)=>game.legal(n,f))
  $('#minus').disabled=!human||!allowed(quantity-1)
  $('#plus').disabled=!human||!allowed(quantity+1)
@@ -72,6 +72,7 @@ function render(){
  if(n) history[last]=n+' 顆 '+f+' 點'
  $('#seats').innerHTML=names.slice(1).map((name,i)=>{
    const j=i+1,alive=game.dice(j).length>0
+   if(game.remote&&!alive)return ''
    const status=reveal&&loser===j?(game.losses(j)===2?'出局':'喝下毒藥'):actor===j&&!reveal?'思考中…':history[j]
    return '<div class="seat '+(!alive?'out':actor===j&&!reveal?'active':'')+'"><div class="portrait" style="background-position:'+i*50+'% center"></div><div class="profile"><div class="name">'+name+marks(j)+'</div><div class="hand">'+hand(j,reveal)+'</div><div class="history">'+(alive?status:'已出局')+'</div></div></div>'
  }).join('')
@@ -85,20 +86,25 @@ function render(){
  $('#next').hidden=!reveal
  let label,title,tip
  if(reveal){
-   label=names[actor]+' 質疑'+names[last]+'喊的 '+n+' 顆 '+f+' 點'
-   title='開出 '+game.actual()+' 顆 '+die(f)
+   label=game.timeout?'本輪逾時':names[actor]+' 質疑'+names[last]+'喊的 '+n+' 顆 '+f+' 點'
+   title=game.timeout?names[actor]+' 未出手':'開出 '+game.actual()+' 顆 '+die(f)
    const who=names[loser],out=game.losses(loser)===2
-   tip=(actor===loser?'質疑失敗':'質疑成功')+' · '+who+(out?'喝下第二瓶，出局':'喝下第一瓶毒藥')
+   tip=(game.timeout?'逾時':actor===loser?'質疑失敗':'質疑成功')+' · '+who+(out?'喝下第二瓶，出局':'喝下第一瓶毒藥')
    if(end)tip+=game.winner()===0?'，你獲勝了！':'，本局落敗'
    $('#next').textContent=end?'再玩一局':'下一輪　→'
    $('#next').onclick=()=>{if(end)start();else if(game.deal())fresh()}
+   if(game.remote){
+     $('#next').hidden=!game.finished
+     $('#next').textContent='再玩一局'
+     $('#next').onclick=duel.open
+   }
  }else{
    label=actor?names[actor]+' 的回合':'輪到你了'
    title=n?names[last]+' 喊了 '+n+' 顆 '+die(f):actor?'等待開喊':'由你先喊'
    tip=!n?'猜全桌至少有幾顆相同點數':actor?'等待對手加碼或質疑':n===total&&f===6?'已達最高喊點，請質疑':'提高數量或點數，或質疑上一手'
    if(n){quantity=Math.min(total,n+Number(f===6));face=f===6?1:f+1}
    controls()
-   if(actor) timer=setTimeout(think,1250)
+   if(actor&&!game.remote) timer=setTimeout(think,1250)
  }
  $('#label').textContent=label
  $('h1').innerHTML=title
@@ -118,8 +124,8 @@ async function boot(){
  }
  $('#minus').onclick=()=>adjust(-1)
  $('#plus').onclick=()=>adjust(1)
- $('#raise').onclick=()=>{if(!game.turn()&&game.raise(quantity,face))render()}
- $('#challenge').onclick=()=>{if(!game.turn()&&game.challenge())render()}
+ $('#raise').onclick=()=>{if(game.remote)duel.send('raise',{count:quantity,face});else if(!game.turn()&&game.raise(quantity,face))render()}
+ $('#challenge').onclick=()=>{if(game.remote)duel.send('challenge');else if(!game.turn()&&game.challenge())render()}
  $('#reset').onclick=()=>{ $('#confirm').returnValue='';$('#confirm').showModal() }
  $('#confirm').onclose=()=>{if($('#confirm').returnValue==='yes')start()}
  $('#help').onclick=()=>$('#rules').showModal()
@@ -165,5 +171,6 @@ async function boot(){
    if(e.code==='Space'&&!e.repeat&&e.target===document.body){e.preventDefault();peek()}
  })
  start()
+ duel.init()
 }
 boot().catch(e=>{$('h1').textContent='載入失敗，請重新整理';console.error(e)})

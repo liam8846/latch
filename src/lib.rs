@@ -83,6 +83,45 @@ impl Match {
         game.roll();
         game
     }
+    /// Restore an active two-seat hand from authoritative room data.
+    /// Empty seats never act or count towards the winner.
+    pub fn duel(dice: &[u8], losses: &[u8], turn: usize, count: u8, face: u8) -> Option<Self> {
+        if dice.len() != 10
+            || !dice.iter().all(|d| (1..=6).contains(d))
+            || losses.len() != 2
+            || losses.iter().any(|&n| n >= 2)
+            || turn > 1
+            || count > 10
+            || face > 6
+            || (count == 0) != (face == 0)
+        {
+            return None;
+        }
+        Some(Self {
+            rng: Rng(1),
+            mind: Rng(1),
+            hands: [dice[..5].to_vec(), dice[5..].to_vec(), vec![], vec![]],
+            losses: [losses[0], losses[1], 2, 2],
+            turn,
+            bid: Bid {
+                count,
+                face,
+                seat: 1 - turn,
+            },
+            loser: None,
+            actual: 0,
+            round: 1,
+        })
+    }
+    /// Charge the current seat once when the server's turn timer expires.
+    pub fn forfeit(&mut self) -> bool {
+        if !self.open() {
+            return false;
+        }
+        self.loser = Some(self.turn);
+        self.losses[self.turn] += 1;
+        true
+    }
     /// Current actor, or challenger during reveal.
     pub fn turn(&self) -> usize {
         self.turn
@@ -113,10 +152,14 @@ impl Match {
     }
     /// Show dice as rolled, masking private faces with zero until reveal.
     pub fn dice(&self, seat: usize) -> Vec<u8> {
+        self.visible_dice(0, seat)
+    }
+    /// Return a single seat's public or viewer-private dice.
+    pub fn visible_dice(&self, viewer: usize, seat: usize) -> Vec<u8> {
         let Some(h) = self.hands.get(seat) else {
             return vec![];
         };
-        if seat == 0 || self.loser.is_some() {
+        if seat == viewer || self.loser.is_some() {
             h.clone()
         } else {
             vec![0; h.len()]
@@ -136,10 +179,11 @@ impl Match {
     }
     /// Raise quantity with any face or keep quantity and raise face.
     pub fn legal(&self, n: u8, f: u8) -> bool {
-        self.open()
-            && (1..=self.total()).contains(&n)
-            && (1..=6).contains(&f)
-            && (n, f) > (self.count(), self.face())
+        self.open() && Self::valid_bid(self.total(), self.count(), self.face(), n, f)
+    }
+    /// Public bid validation also used by clients without access to private hands.
+    pub fn valid_bid(total: u8, count: u8, face: u8, n: u8, f: u8) -> bool {
+        (1..=total).contains(&n) && (1..=6).contains(&f) && (n, f) > (count, face)
     }
     /// Commit a valid bid and pass the turn.
     pub fn raise(&mut self, n: u8, f: u8) -> bool {
