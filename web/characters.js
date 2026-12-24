@@ -8,17 +8,27 @@ function tailor({T,mesh,surface,node,oval,taper,brass,bronze,grain,atlas},body,i
  const weave=surface(0xffffff,.83,0,{map:atlas,bumpMap:atlas,bumpScale:.014,side:T.DoubleSide})
  const edge=surface(0x0c0908,.42)
  const chest=node(body),head=node(chest,0,3.27,0)
- function loft(parent,rows,sx,sy,anchor,offset,origin=mid,segments=72){
+ function loft(parent,rows,sx,sy,anchor,offset,origin=mid,segments=96){
    const vertices=[],tex=[],indices=[]
    for(let j=0;j<=4*(rows.length-1);j++){
      const k=Math.min(rows.length-2,Math.floor(j/4)),f=j/4-k
-     const [y,l,r,d,protrusion,width,nose]=rows[k].map((a,i)=>a+(rows[k+1][i]-a)*f)
+     // Smooth the silhouette without overshooting narrow ears or the bill tip.
+     const [y,l,r,d,protrusion,width,nose]=rows[k].map((a,i)=>{
+       const b=rows[k+1][i],delta=b-a
+       const slope=v=>v*delta>0?2*v*delta/(v+delta):0
+       const m=k?slope(a-rows[k-1][i]):delta
+       const n=k+2<rows.length?slope(rows[k+2][i]-b):delta
+       return a+delta*f*f*(3-2*f)+f*(1-f)*((1-f)*m-f*n)
+     })
      for(let u=0;u<=segments;u++){
        const theta=Math.PI*2*u/segments-Math.PI
        const cos=Math.cos(theta),x=(l+r)/2+Math.sin(theta)*(r-l)/2
        const bump=protrusion*Math.exp(-Math.pow((x-nose)/width,2))*Math.max(0,cos)
        vertices.push((x-origin)*sx,(anchor-y)*sy,offset+d*cos+bump)
-       tex.push((ox+x)/1086,1-y/362)
+       // The coat uses the same atlas. Keep the moving chin and bill off the collar.
+       const neckline=bird?244:wolf?253:238
+       const v=parent===chest?y+(neckline-200)*Math.max(0,(315-y)/115)*Math.exp(-(((x-mid)/87)**4)):y
+       tex.push((ox+x)/1086,1-v/362)
        if(j&&u){
          const b=j*(segments+1)+u,a=b-segments-1
          indices.push(a-1,b-1,a,b-1,b,a)
@@ -55,16 +65,6 @@ function tailor({T,mesh,surface,node,oval,taper,brass,bronze,grain,atlas},body,i
    const ears=wolf?[[[5,92,102],[22,86,119],[66,85,147],[102,78,146]],[[4,269,276],[30,234,284],[77,218,289],[102,228,289]]]:
     [[[2,68,76],[18,66,101],[55,67,135],[100,81,122]],[[2,282,290],[20,254,294],[58,224,290],[101,237,278]]]
    for(const ear of ears)loft(head,ear.map(([y,l,r],j)=>[y,l,r,.02+j*.08,0,20,180]),sx,sy,eyeY,-.07,mid,28)
-   const noseY=wolf?216:204
-   oval(head,edge,(197-mid)*sx,(eyeY-noseY)*sy,1.54,wolf?.15:.124,.092,.084)
-   for(const s of [-1,1])for(let k=0;k<5;k++){
-     const line=new T.QuadraticBezierCurve3(new T.Vector3(.1+s*.22,-.64-k*.028,1.21),
-       new T.Vector3(.1+s*.51,-.55-k*.03,1.28),new T.Vector3(.1+s*(.79+.04*k),-.53-.085*k,.97))
-     mesh(head,new T.TubeGeometry(line,8,.003,3),surface(0xb7956a,.84)).castShadow=false
-   }
- }else{
-   const lens=mesh(head,new T.TorusGeometry(.148,.014,8,32),brass,.50,-.084,.704)
-   lens.rotation.y=.58
  }
  const eyes=[]
  for(const [x,y] of bird?[[151,102],[241,109]]:wolf?[[153,135],[230,134]]:[[146,139],[224,138]]){
@@ -72,13 +72,11 @@ function tailor({T,mesh,surface,node,oval,taper,brass,bronze,grain,atlas},body,i
    const socket=node(head,xx,(eyeY-y)*sy,bird?(x<180?.836:.655):wolf?.772:.717)
    socket.rotation.y=xx*.9
    const eyelid=oval(socket,edge,0,0,.016,.079,.004,.029)
-   oval(socket,surface(0xeca243,.21,.02,{emissive:0x67310b}),0,0,.016,.048,.039,.032)
-   oval(socket,edge,0,0,.046,.022,.036,.012)
-   oval(socket,new T.MeshBasicMaterial({color:0xffe7b5}),.014,.018,.059,.009,.009,.009)
+   eyelid.visible=false
    eyes.push(eyelid)
  }
  // A fitted waistcoat with shoulders tapering down into the seated torso.
- loft(chest,[[200,97,255,.62,.04,28,178],[234,89,262,.72,.08,52,180],
+ loft(chest,[[200,97,255,.53,.02,28,178],[234,89,262,.66,.06,52,180],
  [263,42,301,.8,.1,47,180],[280,6,352,.85,.13,47,180],[324,18,347,.83,.11,49,180],
  [360,49,322,.74,.1,55,181]],.0096,.017,351,.01)
  oval(chest,coat,0,.18,0,1.25,1,.75)

@@ -79,7 +79,7 @@ function populateInn({T,scene,mesh,surface,brass,bronze,mahogany,grain,halo}){
        head.rotation.y=side*.185+.053*Math.sin(t*.8+i)+look*.18
        head.rotation.x=.055+.027*Math.sin(t*1.3+i)-.37*tilt+.18*flinch
        head.rotation.z=.031*Math.cos(t*.8+i*3)+.045*lift
-       eyes.forEach(e=>e.scale.y=(t+1.72*i)%4.95<.135||tilt>.79?.052:.003)
+       eyes.forEach(e=>{e.visible=(t+1.72*i)%4.95<.135||tilt>.79;e.scale.y=.052})
        chest.updateMatrix();head.updateMatrix()
        const lip=mouth.clone().applyMatrix4(head.matrix).applyMatrix4(chest.matrix)
        arms.forEach(arm=>arm(lip,lift,tilt))
