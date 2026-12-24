@@ -1,4 +1,12 @@
 /target
-/dist
-/work
-/.idea
+/sound/*.dat
+/.idea/
+/dist/
+/sound/*.wav
+/sound/game/*.wav
+/Latch.html
+/Latch.mp4
+/Latch-tavern.mp4
+/Tavern-Sound.mp4
+/Tavern-SFX.zip
+/dice-preview.png

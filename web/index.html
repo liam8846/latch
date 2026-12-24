@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LATCH · 吹牛骰子</title>
+<style>/*STYLE*/</style>
+<body>
+<header>
+<svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 2 37 12V29L20 38 3 29V12ZM3 12 20 21 37 12M20 21V38"/><g fill="currentColor"><circle cx="20" cy="11" r="2"/><circle cx="9" cy="21" r="1.4"/><circle cx="15" cy="28" r="1.4"/><circle cx="25" cy="28" r="1.4"/><circle cx="32" cy="20" r="1.4"/><circle cx="28.5" cy="24" r="1.4"/></g></svg>
+<b>LATCH</b><span>吹牛骰子</span>
+<button id="sfx" aria-pressed="false" title="開關動作音效和酒館環境音">音效 關</button><button id="music" aria-pressed="false">♫ 音樂</button><button id="help">ⓘ 規則</button><button id="reset">↻ 重開</button>
+</header>
+<main>
+<canvas id="scene" aria-label="第一人稱骰桌，拖曳可左右轉頭或抬頭低頭"></canvas>
+<div class="meta"><span id="round"></span><i>◆</i><span id="total"></span></div>
+<div id="seats"></div>
+<section aria-live="polite"><div id="label"></div><h1>正在洗骰…</h1><p id="tip"></p></section>
+<div id="mine"><div class="line">我的骰子</div><div class="hand"></div></div>
+<div id="tools"><span id="lives"></span><button id="peek">蓋骰</button><button id="again" hidden>重播開骰</button><button id="zoom">俯視</button></div>
+<div id="tray">
+<div class="control"><small>數量</small><div id="quantity"><button id="minus" aria-label="減少數量">−</button><strong></strong><button id="plus" aria-label="增加數量">+</button></div></div>
+<div class="control"><small>點數</small><div id="faces"></div></div>
+<div id="actions"><button id="raise" class="gold">喊點</button><button id="challenge">質疑</button></div>
+</div>
+<button id="next" class="gold" hidden>下一輪</button>
+</main>
+<dialog id="rules">
+<div class="line">LATCH</div><h2>吹牛骰子</h2>
+<p>你和三位對手各有五顆骰子。每輪重新擲骰，只有你看得到自己的點數。<em>1 點不算萬用。</em></p>
+<p><em>喊點</em>　猜全桌至少有幾顆相同點數。例如「三顆 4 點」。你可以虛張聲勢。</p>
+<p><em>加碼</em>　同數量必須提高點數，或增加數量後改喊任意點數。例如「三顆 5 點」或「四顆 2 點」。</p>
+<p><em>質疑</em>　揭開所有骰子。若實際數量達到喊點，質疑者輸，否則喊點者輸。</p>
+<p>輸家喝下一瓶毒藥，累計兩瓶出局。在場玩家每輪固定五骰。輸家先喊，出局則由下一位接手。最後留下的人獲勝。</p>
+<p>拖曳桌面可以轉頭或低頭。點自己的骰盅或按空白鍵偷看與蓋骰。按「俯視」從上方檢查點數，再按「入座」回到第一人稱。「音效」控制桌上動作和酒館環境聲，音樂另有開關。</p>
+<form method="dialog"><button class="gold">回到牌桌</button></form>
+</dialog>
+<dialog id="confirm"><h2>重新開局？</h2><p>這場對局的進度會清除。</p><form method="dialog"><button value="no">繼續對局</button><button class="gold" value="yes">重新開局</button></form></dialog>
+<audio id="bgm" loop preload="none" src="data:audio/mpeg;base64,MUSIC_BYTES"></audio>
+<script>/*THREE*/</script>
+<script>/*SCENE*/</script>
+<script>/*BINDINGS*/</script>
+<script>/*GAME*/</script>
+</body></html>
