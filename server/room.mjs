@@ -13,6 +13,7 @@ export function random(n){
 const IDLE=15*60_000
 function deal(r,turn,now){
   r.phase='Bidding'
+  r.dealtAt=now
   r.round++
   while(r.losses[turn]===2)turn=(turn+1)%r.players.length
   r.turn=turn
@@ -32,6 +33,7 @@ function settle(r,m,timeout,now){
   r.hands=r.players.map((_,i)=>Array.from(m.visible_dice(i,i)))
   r.result={loser:m.loser(),winner:m.winner(),actual:m.actual(),timeout}
   r.phase='Reveal'
+  r.revealedAt=now
   r.deadline=now+6000
 }
 export function tick(r,now){
@@ -49,7 +51,7 @@ export function tick(r,now){
 export function enter(room,msg,hash,now){
   if(msg.type==='create'){
     if(room)return 'EXISTS'
-    room={phase:'Lobby',rev:0,round:0,players:[],ready:[],
+    room={host:0,match:0,phase:'Lobby',rev:0,round:0,players:[],ready:[],
       losses:[],deadline:now+IDLE,turn:0,bid:null,result:null}
   }
   if(!room||room.phase==='Closed')return 'NOT_FOUND'
@@ -68,6 +70,7 @@ export function enter(room,msg,hash,now){
   return {room,seat}
 }
 function resetLobby(r,now){
+  r.host=0;r.transferAt=null
   r.phase=r.players.length?'Lobby':'Closed'
   r.round=0;r.turn=0;r.ready=r.players.map(()=>false);r.losses=r.players.map(()=>0)
   r.result=r.hands=r.dice=r.bid=null
@@ -87,16 +90,17 @@ export function act(r,seat,msg,now,online){
       else if(r.phase==='Bidding'&&r.turn===seat)r.deadline=Math.min(r.deadline,now+1000)
     }
   }else if(r.phase==='Lobby'||r.phase==='Finished'){
-    if(msg.type==='reset'&&seat===online.findIndex(Boolean)&&online.some(v=>!v)){
+    if(msg.type==='reset'&&seat===(r.host??0)&&online.some(v=>!v)){
       r.players=r.players.filter((_,i)=>online[i])
       resetLobby(r,now)
       r.rev++
       return
     }
     if(r.players.length<2||!r.players.every((_,i)=>online[i]))return 'WAIT'
-    if(msg.type==='ready'&&seat>0){
+    if(msg.type==='ready'&&seat!==(r.host??0)){
       r.ready[seat]=typeof msg.value==='boolean'?msg.value:!r.ready[seat]
-    }else if(msg.type==='start'&&seat===0&&r.ready.slice(1).every(Boolean)){
+    }else if(msg.type==='start'&&seat===(r.host??0)&&r.ready.every((v,i)=>i===seat||v)){
+      r.match=(r.match??0)+1;r.transferAt=null
       r.round=0;r.losses.fill(0);r.ready.fill(false)
       deal(r,random(r.players.length),now)
     }else return 'WAIT'
@@ -120,7 +124,7 @@ export function act(r,seat,msg,now,online){
 }
 export function view(r,seat,online,now){
   // Explicit whitelist: no credentials, opponent hand or seeds during bidding.
-  const out={type:'state',self:seat,rev:r.rev,phase:r.phase,round:r.round,
+  const out={type:'state',self:seat,match:r.match??0,host:r.host??0,transferAt:r.transferAt,dealtAt:r.dealtAt,revealedAt:r.revealedAt,rev:r.rev,phase:r.phase,round:r.round,
     online,names:r.players.map(p=>p.name),ready:r.ready,turn:r.turn,
     losses:r.losses,bid:r.bid,result:r.result,deadline:r.deadline,now}
   if(r.phase==='Bidding')out.mine=useGame(r,m=>Array.from(m.visible_dice(seat,seat)))
@@ -140,3 +144,45 @@ export function hello(m){
   return m&&['create','join','resume'].includes(m.type)&&typeof m.token==='string'&&/^[a-f0-9]{64}$/.test(m.token)
 }
 
+
+// No chair is renumbered on takeover. The former host can still resume.
+export function presence(r,online,now){
+  const before=r.transferAt
+  if(!['Lobby','Finished'].includes(r.phase)||online[r.host??0]||!online.some(Boolean)){
+    r.transferAt=null
+  }else{
+    r.transferAt??=now+30000
+    if(now>=r.transferAt){
+      r.host=online.findIndex(Boolean)
+      r.transferAt=null
+      r.ready.fill(false)
+      r.rev++
+      return true
+    }
+  }
+  return before!==r.transferAt
+}
+
+// IDs are scoped to a credential, not a mutable chair number.
+export function command(r,i,msg,now,online){
+  const {id,type,match,rev}=msg
+  const extra={ready:['value','phase','round'],raise:['count','face'],challenge:[],start:[],reset:[],leave:[]}
+  if(!r.players[i]||r.players[i].left||!Object.hasOwn(extra,type)||typeof type!=='string'||
+    typeof id!=='string'||!/^[a-f0-9]{32}$/.test(id)||!Number.isSafeInteger(rev)||rev<0||
+    !Number.isSafeInteger(match)||match<0)return 'INVALID'
+  const fields=extra[type]
+  if(Object.keys(msg).some(k=>!['id','type','match','rev',...fields].includes(k))||
+    fields.some(k=>!Object.hasOwn(msg,k)||typeof msg[k]==='object')||
+    type==='ready'&&(typeof msg.value!=='boolean'||!Number.isSafeInteger(msg.round)||!['Lobby','Finished'].includes(msg.phase))||
+    type==='raise'&&(!Number.isInteger(msg.count)||!Number.isInteger(msg.face)))return 'INVALID'
+  const key=r.players[i].hash+':'+id
+  const body=JSON.stringify([match,rev,type,...fields.map(k=>msg[k])])
+  const prior=r.receipts?.find(a=>a.key===key)
+  if(prior)return prior.body!==body?'CONFLICT':'DUPLICATE'
+  if(match!==(r.match??0)||rev>r.rev)return 'STALE'
+  const err=act(r,i,msg,now,online)
+  if(err)return err
+  r.receipts??=[]
+  r.receipts.push({key,body})
+  if(r.receipts.length>128)r.receipts.shift()
+}

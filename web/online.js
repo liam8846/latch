@@ -70,20 +70,20 @@ const duel=(()=>{
    if($('#inviteActions').hidden)$('#linkFallback').hidden=true
    for(let i=0;i<(waiting?4:size);i++){
      const row=document.createElement('p')
-     row.textContent=(i?'座位 '+(i+1)+'　':'房主　')+(state.names[i]??'空位')+(state.self===i?'（你）':'')+
+     row.textContent=(i===state.host?'房主　':'座位 '+(i+1)+'　')+(state.names[i]??'空位')+(state.self===i?'（你）':'')+
        (!state.online[i]&&state.names[i]?' · 斷線':state.ready[i]?' · 已準備':'')
      $('#members').append(row)
    }
-   const host=state.self===0,all=state.online.every(Boolean)
-   const ready=state.ready.slice(1).filter(Boolean).length
+   const host=state.self===state.host,all=state.online.every(Boolean)
+   const ready=state.ready.filter((v,i)=>v&&i!==state.host).length
    const canStart=all&&size>=2&&ready===size-1
    $('#ready').textContent=host?'開始對戰 · '+size+' 人':state.ready[state.self]?'取消準備':'準備好了'
    $('#ready').hidden=!waiting&&state.phase!=='Finished'
-   $('#clearOffline').hidden=$('#ready').hidden||all||state.online.findIndex(Boolean)!==state.self
+   $('#clearOffline').hidden=$('#ready').hidden||all||!host
    $('#returnTable').hidden=waiting
    if($('#ready').hidden)return notify('對戰倒數仍在繼續，離桌後無法接回')
    $('#ready').disabled=pending||!all||(host&&!canStart)
-   notify(!all?'有玩家離線，等待重連':size<2?'分享邀請連結或房號，至少兩人即可開局':
+   notify(state.transferAt?'房主離線，30 秒內未重連將自動交接':!all?'有玩家離線，等待重連':size<2?'分享邀請連結或房號，至少兩人即可開局':
      canStart?'全員就緒，等待房主開始':'已入座 '+size+' / 4 · 來賓已準備 '+ready+' / '+(size-1))
  }
  function open(){
@@ -108,10 +108,15 @@ const duel=(()=>{
    if(text){entry(text);show()}else $('#lobby').close()
  }
  function canPlay(){return !pending&&ws?.readyState===1&&state?.phase==='Bidding'&&state.self===state.turn}
+ function packet(type,args={}){
+   return {type,id:id().slice(0,32),match:state.match,rev:state.rev,...args}
+ }
  function send(type,args={}){
    if(pending||ws?.readyState!==1||!state)return
    pending=true
-   ws.send(JSON.stringify({type,rev:state.rev,...args}))
+   session.outbox=packet(type,args)
+   store()
+   ws.send(JSON.stringify(session.outbox))
    $('#ready').disabled=true
    if(game.remote)controls()
  }
@@ -154,6 +159,14 @@ const duel=(()=>{
    if(state&&s.rev<state.rev)return
    if(invitation)clearInvitation()
    const prev=state;state=s;pending=false;attempts=0
+   if(session.outbox){
+     const sent=session.outbox
+     if(sent.rev===s.rev&&sent.match===s.match&&ws.resuming){
+       ws.send(JSON.stringify(sent))
+       pending=true
+     }else delete session.outbox
+   }
+   ws.resuming=false
    deadline=performance.now()+s.deadline-s.now
    store()
    $('#multiplayer').textContent=session.code;$('#reset').hidden=true
@@ -180,18 +193,28 @@ const duel=(()=>{
    const url=new URL('/rooms/'+session.code,endpoint||location.origin)
    url.protocol=url.protocol==='https:'?'wss:':'ws:'
    const socket=ws=new WebSocket(url)
+   socket.resuming=type==='resume'
+   let lastSeen=performance.now()
+   const ping=setInterval(()=>{
+     if(socket!==ws||socket.readyState!==1)return
+     if(performance.now()-lastSeen>35000)socket.close(4000)
+     else socket.send('ping')
+   },15000)
    const watchdog=setTimeout(()=>socket.close(),9000)
    socket.onopen=()=>socket.send(JSON.stringify({type,name:session.name,token:session.token}))
    socket.onmessage=e=>{
      if(socket!==ws)return
      clearTimeout(watchdog)
+     lastSeen=performance.now()
+     if(e.data==='pong')return
      const msg=JSON.parse(e.data)
      if(msg.type==='state')apply(msg)
      else if(invitation&&msg.error==='NOT_FOUND')stop('找不到房間，邀請可能已失效，請向朋友索取新連結')
-     else if(!state||['EXPIRED','INVALID'].includes(msg.error))stop(errors[msg.error]||'請重新加入房間')
+     else if(!state||['EXPIRED','INVALID','NOT_FOUND'].includes(msg.error))stop(errors[msg.error]||'請重新加入房間')
      else notify(errors[msg.error]||'請稍後再試')
    }
    socket.onclose=e=>{
+     clearInterval(ping)
      clearTimeout(watchdog)
      if(socket!==ws)return
      if(e.code===4001){stop('座位已在其他分頁接續');return}
@@ -199,7 +222,7 @@ const duel=(()=>{
      pending=true
      if(game.remote)controls()
      if(!state||state.phase==='Lobby'){show();$('#entry').hidden=true;$('#ready').disabled=true;notify('重連中…')}
-     retry=setTimeout(()=>connect('resume'),Math.min(8000,1000*2**attempts++))
+     retry=setTimeout(()=>connect('resume'),Math.min(8000,1000*2**attempts++)+Math.random()*350)
    }
  }
  function enter(type){
@@ -228,11 +251,11 @@ const duel=(()=>{
      try{await navigator.clipboard.writeText(session.code);notify('已複製房號')}
      catch{const r=document.createRange();r.selectNodeContents($('#copy'));getSelection().removeAllRanges();getSelection().addRange(r);notify('已選取房號，可手動複製')}
    }
-   $('#ready').onclick=()=>state.self?send('ready',{value:!state.ready[state.self],phase:state.phase,round:state.round}):send('start')
+   $('#ready').onclick=()=>state.self!==state.host?send('ready',{value:!state.ready[state.self],phase:state.phase,round:state.round}):send('start')
    $('#clearOffline').onclick=()=>send('reset')
    $('#returnTable').onclick=()=>$('#lobby').close()
    $('#back').onclick=()=>{
-     if(state&&ws?.readyState===1)ws.send(JSON.stringify({type:'leave',rev:state.rev}))
+     if(state&&ws?.readyState===1)ws.send(JSON.stringify(packet('leave')))
      stop()
    }
    $('#lobby').oncancel=e=>{
@@ -252,6 +275,9 @@ const duel=(()=>{
      return
    }
    try{session=JSON.parse(sessionStorage.getItem(storage))}catch{}
+   if(session&&(!roomCode.test(session.code)||typeof session.code!=='string'||!(/^[a-f0-9]{64}$/).test(session.token))){
+     stop('座位資料無效，請重新加入');return
+   }
    if(session&&(endpoint||location.protocol!=='file:'))connect('resume')
  }
  return {init,send,canPlay,open}

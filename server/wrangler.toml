@@ -17,3 +17,8 @@ class_name = "DiceRoom"
 tag = "v1"
 new_sqlite_classes = ["DiceRoom"]
 
+
+[[ratelimits]]
+name = "GATE"
+namespace_id = "65201"
+simple = { limit = 80, period = 60 }

@@ -1,16 +1,23 @@
 import core from '../target/web/latch_bg.wasm'
 import rules from '../target/web/rules.mjs'
-import {act,enter,view,tick,route,digest,parse,hello} from './room.mjs'
+import {command,presence,enter,view,tick,route,digest,parse,hello} from './room.mjs'
 
 rules.initSync({module:core})
 export default {
-  fetch(request,env){
+  async fetch(request,env){
     const path=route.exec(new URL(request.url).pathname)
     if(!path||request.method!=='GET'||request.headers.get('Upgrade')?.toLowerCase()!=='websocket')
       return new Response(null,{status:404})
     const origin=request.headers.get('Origin')
     if(!origin||(origin!==env.PAGES_ORIGIN&&origin!=='https://latch-liam652-git.pages.dev'&&origin!==new URL(request.url).origin))
       return new Response(null,{status:403})
+    if(env.GATE){
+      const key=request.headers.get('CF-Connecting-IP')||'local'
+      if(!(await env.GATE.limit({key})).success){
+        console.warn('room_upgrade_limited')
+        return new Response(null,{status:429})
+      }
+    }
     return env.ROOMS.get(env.ROOMS.idFromName(path[1])).fetch(request)
   }
 }
@@ -18,6 +25,7 @@ export default {
 export class DiceRoom {
   constructor(ctx){
     this.ctx=ctx
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping','pong'))
     ctx.blockConcurrencyWhile(async()=>{this.room=await ctx.storage.get('room')})
   }
   fetch(){
@@ -39,7 +47,7 @@ export class DiceRoom {
     return seats
   }
   schedule(){
-    let next=this.room?.deadline??Infinity
+    let next=Math.min(this.room?.deadline??Infinity,this.room?.transferAt??Infinity)
     for(const socket of this.ctx.getWebSockets()){
       const until=socket.deserializeAttachment()?.until
       if(!until)continue
@@ -53,19 +61,22 @@ export class DiceRoom {
     const r=this.room
     if(r){
       const clients=this.clients(),online=clients.map(Boolean)
+      presence(r,online,Date.now())
+      // Synchronous storage changes and alarms share the DO output gate.
+      if(r.phase==='Closed'){
+        this.room=null
+        this.ctx.storage.delete('room')
+      }else this.ctx.storage.put('room',r)
+      this.schedule()
       clients.forEach((ws,i)=>{
         if(!ws)return
         ws.send(JSON.stringify(view(r,i,online,Date.now())))
         if(r.phase==='Closed'){ws.serializeAttachment(null);ws.close(1000)}
       })
-      if(r.phase==='Closed'){
-        this.room=null
-        this.ctx.storage.delete('room')
-      }else this.ctx.storage.put('room',r)
-    }
-    this.schedule()
+    }else this.schedule()
   }
   async webSocketMessage(ws,raw){
+    if(typeof raw!=='string'||raw.length>640)return ws.close(1009)
     const msg=parse(raw),a=ws.deserializeAttachment()
     if(!a)return
     function reject(error){
@@ -81,6 +92,7 @@ export class DiceRoom {
       const entry=enter(this.room,msg,hash,Date.now())
       if(typeof entry==='string')return reject(entry)
       this.room=entry.room
+      console.info('room_connection',msg.type,this.room.players.length)
       const old=this.clients()[entry.seat]
       if(old){old.serializeAttachment(null);old.close(4001,'Replaced')}
       ws.serializeAttachment({seat:entry.seat,hash})
@@ -91,13 +103,13 @@ export class DiceRoom {
       if(seat<0||this.room.players[seat].left)return ws.close(1008)
       const now=Date.now()
       if(!a.last||now-a.last>=1000){a.last=now;a.burst=0}
-      if(++a.burst>20)return reject('INVALID')
+      if(++a.burst>20){console.warn('room_message_limited');return reject('INVALID')}
       ws.serializeAttachment(a)
       if(!tick(this.room,now)){
         const online=this.clients().map(Boolean)
-        const error=act(this.room,seat,msg,now,online)
+        const error=command(this.room,seat,msg,now,online)
         if(error){
-          ws.send(JSON.stringify({type:'error',error}))
+          if(error!=='DUPLICATE')ws.send(JSON.stringify({type:'error',error}))
           ws.send(JSON.stringify(view(this.room,seat,online,now)))
           return
         }
@@ -106,12 +118,12 @@ export class DiceRoom {
     this.publish()
   }
   alarm(){
-    if(tick(this.room,Date.now()))this.publish()
+    if(this.room&&(tick(this.room,Date.now())||presence(this.room,this.clients().map(Boolean),Date.now())))this.publish()
     else this.schedule()
   }
   webSocketClose(ws){
     ws.serializeAttachment(null)
-    this.publish()
+    if(this.room)this.publish()
   }
   webSocketError(ws){this.webSocketClose(ws)}
 }

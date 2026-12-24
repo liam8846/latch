@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import rules from '../target/web/rules.mjs'
-import {enter,act,tick,view,hello,parse} from './room.mjs'
+import {presence,command,enter,act,tick,view,hello,parse} from './room.mjs'
 
 rules.initSync({module:readFileSync(new URL('../target/web/latch_bg.wasm',import.meta.url))})
 const both=[true,true]
@@ -93,3 +93,28 @@ for(const size of [2,3,4]){
  assert.equal(room.dice.length,size*5)
  console.log(size+' seats passed')
 }
+
+const lobby=enter(null,{type:'create',name:'A'},'a',0).room
+for(const name of ['B','C'])enter(lobby,{type:'join',name},name,0)
+const offline=[false,true,true]
+presence(lobby,offline,0)
+presence(lobby,[true,true,true],29999)
+assert.equal(lobby.transferAt,null)
+presence(lobby,offline,30000)
+assert.equal(presence(lobby,offline,59999),false)
+assert.equal(presence(lobby,offline,60000),true)
+assert.equal(lobby.host,1)
+assert.equal(presence(lobby,offline,60000),false)
+assert.equal(act(lobby,2,{type:'reset',rev:lobby.rev},60000,offline),'WAIT')
+assert.equal(act(lobby,1,{type:'reset',rev:lobby.rev},60000,offline),undefined)
+assert.equal(lobby.players[0].name,'B')
+const ready={type:'ready',value:true,round:0,phase:'Lobby',match:0,rev:lobby.rev,id:'b'.repeat(32)}
+assert.equal(command(lobby,1,ready,61000,both),undefined)
+assert.equal(command(lobby,1,ready,61000,both),'DUPLICATE')
+assert.equal(command(lobby,1,{...ready,value:false},61000,both),'CONFLICT')
+act(lobby,0,{type:'start',rev:lobby.rev},62000,both)
+const at=lobby.deadline
+assert.equal(tick(lobby,at),true)
+assert.equal(tick(lobby,at),false)
+assert.equal(lobby.losses.reduce((a,b)=>a+b),1)
+console.log('Host grace, takeover, duplicate command and repeated alarm passed')

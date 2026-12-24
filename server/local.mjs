@@ -2,7 +2,7 @@ import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
 import {WebSocketServer} from './vendor/ws/wrapper.mjs'
 import rules from '../target/web/rules.mjs'
-import {act,enter,view,tick,route,digest,parse,hello} from './room.mjs'
+import {command,presence as reconcile,enter,view,tick,route,digest,parse,hello} from './room.mjs'
 
 rules.initSync({module:readFileSync(new URL('../target/web/latch_bg.wasm',import.meta.url))})
 const html=readFileSync(new URL('../dist/index.html',import.meta.url))
@@ -26,6 +26,7 @@ setInterval(()=>limits.clear(),60000).unref()
 function online(t){return t.room.players.map(p=>t.clients.get(p.hash)?.readyState===1)}
 function publish(t){
   const presence=online(t)
+  reconcile(t.room,presence,Date.now())
   t.room.players.forEach(({hash},i)=>{
     const c=t.clients.get(hash)
     if(!presence[i])return
@@ -39,7 +40,7 @@ setInterval(()=>{
   const now=Date.now()
   for(const t of rooms.values()){
     if(t.emptySince&&now-t.emptySince>120000){rooms.delete(t.code);continue}
-    if(tick(t.room,now))publish(t)
+    if(tick(t.room,now)||reconcile(t.room,online(t),now))publish(t)
   }
 },250).unref()
 function connect(ws,code){
@@ -52,6 +53,7 @@ function connect(ws,code){
   ws.on('error',()=>ws.terminate())
   ws.on('message',async (raw,binary)=>{
     if(Date.now()-last>=1000){burst=0;last=Date.now()}
+    if(t&&!binary&&raw.toString()==='ping'&&++burst<=20)return ws.send('pong')
     const msg=parse(binary?null:raw.toString())
     if(!msg||++burst>20)return fail('INVALID',true)
     if(!t){
@@ -75,8 +77,8 @@ function connect(ws,code){
       if(seat<0||t.clients.get(hash)!==ws)return ws.close(1008)
       const now=Date.now()
       if(!tick(t.room,now)){
-        const error=act(t.room,seat,msg,now,online(t))
-        if(error){fail(error);ws.send(JSON.stringify(view(t.room,seat,online(t),now)));return}
+        const error=command(t.room,seat,msg,now,online(t))
+        if(error){if(error!=="DUPLICATE")fail(error);ws.send(JSON.stringify(view(t.room,seat,online(t),now)));return}
       }
     }
     publish(t)
