@@ -17,6 +17,10 @@
 #members p{border-bottom:1px solid #dbc49d33;text-align:left;padding:7px 0;margin:4px}
 #network{font-size:14px;color:#ffda97;min-height:1.6em;margin:8px auto}
 #back{background:transparent}
+#outageReason{color:#ffda97;margin:14px 0;line-height:1.75}
+#soloHint{font-size:14px;color:#d5cec1;margin:12px 0}
+#lobby:has(#outage:not([hidden])) #back{display:none}
+#network:empty{display:none}
 #seats .seat:only-child{width:min(100%,380px);top:0}
 @media(max-width:800px){header span{display:none}}
 @media(max-width:550px){header b,header svg{display:none}header{justify-content:space-between}header #sfx{margin:0}header button{font-size:12px;white-space:nowrap;padding:6px 3px}#multiplayer{letter-spacing:0}}

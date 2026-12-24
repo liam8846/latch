@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import rules from '../target/web/rules.mjs'
-import {presence,command,enter,act,tick,view,hello,parse} from './room.mjs'
+import {dailyLimit,presence,command,enter,act,tick,view,hello,parse} from './room.mjs'
 
 rules.initSync({module:readFileSync(new URL('../target/web/latch_bg.wasm',import.meta.url))})
+assert.ok(dailyLimit(new Error('Daily request limit exceeded')))
+assert.ok(dailyLimit('You have reached your quota for today'))
+for(const msg of ['429 Too Many Requests','CPU limit exceeded','timeout','daily limit configuration'])
+  assert.equal(dailyLimit(msg),false)
 const both=[true,true]
 assert.equal(parse('['),null)
 assert.equal(hello({type:'create',token:'bad'}),false)

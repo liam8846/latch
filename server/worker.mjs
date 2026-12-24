@@ -1,6 +1,6 @@
 import core from '../target/web/latch_bg.wasm'
 import rules from '../target/web/rules.mjs'
-import {command,presence,enter,view,tick,route,digest,parse,hello} from './room.mjs'
+import {dailyLimit,command,presence,enter,view,tick,route,digest,parse,hello} from './room.mjs'
 
 rules.initSync({module:core})
 export default {
@@ -18,7 +18,17 @@ export default {
         return new Response(null,{status:429})
       }
     }
-    return env.ROOMS.get(env.ROOMS.idFromName(path[1])).fetch(request)
+    try{
+      const response=await env.ROOMS.get(env.ROOMS.idFromName(path[1])).fetch(request)
+      if(response.status<500||!dailyLimit(await response.clone().text()))return response
+    }catch(error){
+      if(!dailyLimit(error))throw error
+    }
+    const [client,server]=Object.values(new WebSocketPair())
+    server.accept()
+    server.send(JSON.stringify({type:'error',error:'DAILY_LIMIT'}))
+    server.close(4029,'Daily limit')
+    return new Response(null,{status:101,webSocket:client})
   }
 }
 

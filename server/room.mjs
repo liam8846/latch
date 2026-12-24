@@ -186,3 +186,11 @@ export function command(r,i,msg,now,online){
   r.receipts.push({key,body})
   if(r.receipts.length>128)r.receipts.shift()
 }
+
+// 僅明確的每日配額錯誤才提示重置時間。
+export function dailyLimit(error){
+  const message=String(error?.message??error)
+  return /\b(daily|per day|today)\b/i.test(message)
+    && /\b(limit|quota|allowance)\b/i.test(message)
+    && /exceed|exhaust|reached|used up/i.test(message)
+}

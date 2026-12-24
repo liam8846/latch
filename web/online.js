@@ -51,6 +51,35 @@ const duel=(()=>{
  function show(){
    if(!$('#lobby').open)$('#lobby').showModal()
  }
+ function unavailable(type,reason){
+   clearTimeout(retry)
+   const old=ws
+   ws=null
+   old?.close()
+   pending=true
+   if(game.remote)controls()
+   $('#entry').hidden=$('#waiting').hidden=true
+   $('#outage').hidden=false
+   const quota=reason==='DAILY_LIMIT'
+   $('#lobbyTitle').textContent=quota?'酒館今日的多人牌桌暫時客滿。':'多人連線暫時無法使用'
+   const when=(new Date().getUTCHours()>=16?'今日':'明日')+'上午 08:00'
+   $('#outageReason').textContent=quota?'預計於'+when+' 恢復服務（台灣時間）。':
+     reason==='BUSY'?'連線請求過多，請稍後再試。':
+     !navigator.onLine?'目前沒有網路，連上網路後可再試。':
+     '無法連上牌桌，請確認網路或稍後再試。若今日額度已用完，將於 '+when+' 重置。'
+   $('#soloHint').textContent=game.remote||type==='resume'?
+     '你仍然可以進行單人練習。切換後會放棄原座位，另開一局。':quota?'你仍然可以進行單人練習。':'單人模式可離線遊玩，隨時可以再試多人連線。'
+   notify('')
+   $('#retryOnline').disabled=false
+   $('#retryOnline').onclick=()=>{
+     $('#retryOnline').disabled=true
+     notify('正在重新連線…')
+     attempts=0
+     connect(type)
+   }
+   show()
+   $('#solo').focus()
+ }
  function entry(text=''){
    $('#entry').hidden=false;$('#waiting').hidden=true
    $('#lobbyTitle').textContent=invitation?'朋友的邀請':'私人牌桌 · 2–4 人'
@@ -99,6 +128,7 @@ const duel=(()=>{
  }
  function stop(text=''){
    clearTimeout(retry)
+   $('#outage').hidden=true
    $('#linkFallback').hidden=true
    if(!text)clearInvitation()
    if(ws){const old=ws;ws=null;old.close()}
@@ -156,12 +186,17 @@ const duel=(()=>{
    if(!state||!game.remote)return
    const waiting=!state.online[state.turn]&&state.phase==='Bidding'
    const time=Math.max(0,Math.ceil((deadline-performance.now())/1000))
-   $('#clock').textContent=ws?.readyState!==1?'重新連線中':
+   $('#clock').textContent=!ws?'已暫停連線':ws.readyState!==1?'重新連線中':
      (waiting?'對手離線 · ':'')+(state.phase==='Finished'?'已結算':time+' 秒')
  }
  function apply(s){
    if(s.phase==='Closed'){stop('房間已關閉');return}
    if(state&&s.rev<state.rev)return
+   if(!$('#outage').hidden){
+     $('#outage').hidden=true
+     $('#lobbyTitle').textContent='私人牌桌 · 2–4 人'
+     $('#lobby').close()
+   }
    if(invitation)clearInvitation()
    const prev=state;state=s;pending=false;attempts=0
    if(session.outbox){
@@ -222,6 +257,7 @@ const duel=(()=>{
      if(e.data==='pong')return
      const msg=JSON.parse(e.data)
      if(msg.type==='state')apply(msg)
+     else if(['DAILY_LIMIT','BUSY'].includes(msg.error))unavailable(state?'resume':type,msg.error)
      else if(invitation&&msg.error==='NOT_FOUND')stop('找不到房間，邀請可能已失效，請向朋友索取新連結')
      else if(!state||['EXPIRED','INVALID','NOT_FOUND'].includes(msg.error))stop(errors[msg.error]||'請重新加入房間')
      else notify(errors[msg.error]||'請稍後再試')
@@ -231,7 +267,9 @@ const duel=(()=>{
      clearTimeout(watchdog)
      if(socket!==ws)return
      if(e.code===4001){stop('座位已在其他分頁接續');return}
-     if(!state&&type!=='resume'){stop('無法連上房間服務，請確認網址及網路。');return}
+     const mode=state?'resume':type
+     if(e.code===4029||e.code===4429)return unavailable(mode,e.code===4029?'DAILY_LIMIT':'BUSY')
+     if(mode!=='resume'||attempts>=3||!$('#outage').hidden)return unavailable(mode)
      pending=true
      if(game.remote)controls()
      if(!state||state.phase==='Lobby'){show();$('#entry').hidden=true;$('#ready').disabled=true;notify('重連中…')}
@@ -248,6 +286,7 @@ const duel=(()=>{
    connect(type)
  }
  function init(){
+   $('#solo').onclick=()=>stop()
    $('#multiplayer').disabled=false;$('#multiplayer').onclick=open
    $('#create').onclick=()=>enter('create');$('#join').onclick=()=>enter('join')
    $('#inviteLink').onclick=()=>shareInvitation(false)
@@ -272,7 +311,7 @@ const duel=(()=>{
      stop()
    }
    $('#lobby').oncancel=e=>{
-     if(session&&(!state||state.phase==='Lobby'))e.preventDefault()
+     if(!$('#outage').hidden||session&&(!state||state.phase==='Lobby'))e.preventDefault()
      else if(invitation)clearInvitation()
    }
    setInterval(clock,250)
