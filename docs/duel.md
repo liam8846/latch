@@ -26,7 +26,7 @@ node server/local.mjs
 ## 房間與隱私
 
 - 本機使用 [ws 8.23.4](https://www.npmjs.com/package/ws/v/8.23.4)（[MIT](../server/vendor/ws/LICENSE)）。只有首頁與 /rooms/八碼房號 的 WebSocket，限制同來源。單人模式仍可離線。
-- 第一個訊息為 create、join 或 resume，附上分頁專屬的隨機憑證，房間僅保留摘要。每桌最多四席，開始後只允許原座重連。重新整理使用 sessionStorage 接回原座，重連時倒數繼續。點房號可返回房間資訊，大廳或結算時離桌會釋放座位並清除準備。對戰中主動離桌視為放棄接回，該座輪到時快速逾時。大廳或結算可由第一位在線玩家移除離線座位。大廳及結算最多保留 15 分鐘，本機所有人都斷線後最多保留兩分鐘。
+- 第一個訊息為 create、join 或 resume，附上分頁專屬的隨機憑證，房間僅保留摘要。每桌最多四席，開始後只允許原座重連。重新整理使用 sessionStorage 接回原座，重連時倒數繼續。點房號可返回房間資訊，大廳或結算時離桌會釋放座位並清除準備。對戰中主動離桌視為放棄接回，該座輪到時快速逾時。大廳或結算可由房主移除離線座位。房主離線達 30 秒時由最早入座的在線玩家接任。大廳及結算最多保留 15 分鐘，本機所有人都斷線後最多保留兩分鐘。
 - 後續 ready、start、raise、challenge、leave、reset 都帶有 rev，同階段同輪可同時準備。伺服器產生骰子、驗證輪次、套用 Rust/Wasm 規則，分別回傳私人狀態。只有開骰及結算可看到全桌點數。動畫、視角和聲音由各分頁自行播放。
 - 驗收時確認開骰前網路訊息僅有 mine、第五人被拒、重新整理後骰面不變。試一次真喊與一次虛報，核對各端輸贏、再戰歸零及離桌返回單人。node server/test.mjs 可單獨驗證規則和逾時。
 
@@ -39,14 +39,26 @@ node server/local.mjs
 ```sh
 node build.mjs
 node server/test.mjs
-wrangler deploy --config server/wrangler.toml
+wrangler deploy --config server/wrangler.toml --env preview
+wrangler pages deploy dist --project-name latch-liam652-git --branch m6-preview
+# 預覽驗收後才執行下列兩行
+wrangler deploy --config server/wrangler.toml --env ""
 wrangler pages deploy dist --project-name latch-liam652-git --branch master
 ```
 
-發布後驗收四個獨立分頁建房與加入、第五人被拒、重新整理、逐輪淘汰、勝負及再戰。公開網址可供任何人建房，房號只限制入座。多人推廣前應設定流量限制並監控帳戶用量。
+發布後驗收四個獨立分頁建房與加入、第五人被拒、重新整理、逐輪淘汰、勝負及再戰。[M5 斷線與防作弊紀錄](m5.md)包含重送、休眠與接任驗收。公開網址可供任何人建房，房號只限制入座。多人推廣前應設定流量限制並監控帳戶用量。
 
 ## 3D 時間同步驗收
 
 同桌共用伺服器發骰與開骰時間。收到較晚的快照時，畫面從當前進度播放，超過 150 毫秒的舊音效不補播，剩餘音效按時間差排程。軌跡用公開時間與座位產生，與私骰點數分離。手動重播只影響自己。
 
 本機 Edge 無頭 WebGL（SwiftShader）以 520×420 四分頁、390×844 行動裝置模擬兩及三分頁測試。各桌完成開骰與下一輪，最後一席注入 900 毫秒接收延遲，四人桌開骰回呼從 909 毫秒處接續。兩人桌確認音效開關已啟用。測試使用靜音瀏覽器，沒有量測實體喇叭、不同裝置的畫格誤差或不同電信網路。
+
+## M6 發布驗收
+
+固定使用 [Pages 預覽別名](https://m6-preview.latch-liam652-git.pages.dev/)，其房間服務為獨立的 latch-duel-preview。預覽與正式站互不共用座位。部署識別碼的短網址無法連線至預覽桌。
+
+- node build.mjs 只產生 dist/index.html，Wasm 及素材皆已內嵌。使用 Edge 直接開檔測試 WebGL 單人質疑、下一輪及重開。
+- Pages 預覽用 Edge 五分頁測試邀請連結與手動複製備援、第五人被拒、重連保留骰面、六輪淘汰、勝負與再戰。複製操作以測試剪貼簿驗證。此流程停用 WebGL 以覆蓋平面備援。
+- Windows 同一台主機執行，尚未驗證不同實體裝置、行動網路、實體觸控與系統分享選單。未變更付費方案。
+- 預覽站房主關閉頁面後，來賓收到斷線提示至接任按鈕可用約 30.05 秒，接任者可成功移除離線席。

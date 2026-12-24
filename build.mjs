@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process'
-import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
+import {readdirSync,statSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 const run=(cmd,...args)=>execFileSync(cmd,args,{stdio:'inherit'})
 run('cargo','build','--locked','--release','--target','wasm32-unknown-unknown')
 run('target/tools/bin/wasm-bindgen'+(process.platform==='win32'?'.exe':''),
@@ -29,3 +29,8 @@ const page=read('web/index.html')
 if(Buffer.byteLength(page)>25*1024*1024) throw Error('Pages asset too large')
 mkdirSync('dist',{recursive:true})
 writeFileSync('dist/index.html',page)
+const files=readdirSync('dist',{recursive:true,withFileTypes:true})
+if(files.length>20000||files.some(f=>!f.isFile()||statSync(f.parentPath+'/'+f.name).size>25*1024*1024))
+ throw Error('Unexpected directory or oversized Pages release')
+if(files.length!==1||files[0].name!=='index.html'||!page.includes('wasm_bindgen')||page.includes('WASM_BYTES'))
+ throw Error('Expected a self-contained game in dist/index.html')

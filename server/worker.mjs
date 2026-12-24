@@ -9,7 +9,7 @@ export default {
     if(!path||request.method!=='GET'||request.headers.get('Upgrade')?.toLowerCase()!=='websocket')
       return new Response(null,{status:404})
     const origin=request.headers.get('Origin')
-    if(!origin||(origin!==env.PAGES_ORIGIN&&origin!=='https://latch-liam652-git.pages.dev'&&origin!==new URL(request.url).origin))
+    if(!origin||(origin!==env.PAGES_ORIGIN&&!(env.PAGES_ORIGIN==='https://liam652.com'&&origin==='https://latch-liam652-git.pages.dev')&&origin!==new URL(request.url).origin))
       return new Response(null,{status:403})
     if(env.GATE){
       const key=request.headers.get('CF-Connecting-IP')||'local'

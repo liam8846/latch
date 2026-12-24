@@ -1,6 +1,7 @@
 // Rotate server seats into the local first-person view.
 const duel=(()=>{
- const endpoint=SERVER_ORIGIN||(['liam652.com','latch-liam652-git.pages.dev'].includes(location.hostname)?'https://latch-duel.cloudflare-easeful573.workers.dev':'')
+ const preview='m6-preview.latch-liam652-git.pages.dev'
+ const endpoint=SERVER_ORIGIN||(location.hostname===preview?'https://latch-duel-preview.cloudflare-easeful573.workers.dev':'')||(['liam652.com','latch-liam652-git.pages.dev'].includes(location.hostname)?'https://latch-duel.cloudflare-easeful573.workers.dev':'')
  const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
  const storage='latch.duel.v1'
  const roomCode=/^[A-HJ-NP-Z2-9]{8}$/

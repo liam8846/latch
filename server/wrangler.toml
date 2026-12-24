@@ -22,3 +22,18 @@ new_sqlite_classes = ["DiceRoom"]
 name = "GATE"
 namespace_id = "65201"
 simple = { limit = 80, period = 60 }
+
+[env.preview]
+name = "latch-duel-preview"
+
+[env.preview.vars]
+PAGES_ORIGIN = "https://m6-preview.latch-liam652-git.pages.dev"
+
+[[env.preview.durable_objects.bindings]]
+name = "ROOMS"
+class_name = "DiceRoom"
+
+[[env.preview.ratelimits]]
+name = "GATE"
+namespace_id = "65202"
+simple = { limit = 80, period = 60 }
