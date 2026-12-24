@@ -24,9 +24,16 @@ node server/local.mjs
 - 後續 ready、start、raise、challenge、leave 必須附目前 rev。伺服器產生骰子、驗證輪次、套用 Rust/Wasm 規則，分別回傳私人狀態。只有開骰及結算可看到雙方點數。動畫、視角和聲音由各分頁自行播放。
 - 驗收時確認開骰前網路訊息僅有 mine、第三人被拒、重新整理後骰面不變。試一次真喊與一次虛報，核對兩端輸贏、再戰歸零及離桌返回單人。node server/test.mjs 可單獨驗證規則和逾時。
 
-## Cloudflare 部署入口（尚未上雲驗收）
+## Cloudflare 公開站
 
-1. 先執行 node build.mjs 產生 target/web 內的規則模組。將 server/wrangler.toml 的 PAGES_ORIGIN 改成實際 Pages 網址，包含 https，結尾不加斜線。
-2. 已登入 Cloudflare 並備妥 Wrangler 的環境可從專案根目錄執行 `wrangler deploy --config server/wrangler.toml`。每個房號對應一個 SQLite Durable Object，由它管理 WebSocket、狀態及倒數。
-3. 將環境變數 LATCH_SERVER 設為上一步的 Worker HTTPS 網址，再執行 node build.mjs，僅發布 dist 到 Pages。若未指定，前端預設連向網頁同來源。純 Pages 不提供房間服務。
-4. 在實際 Pages 網域重新驗收建房、重連與逾時，公開使用前為 Worker 設定請求速率及費用監控。
+[開啟遊戲](https://latch-duel.cloudflare-easeful573.workers.dev/)。靜態網頁與房間服務共用一個網域，無須設定 LATCH_SERVER。每個房號對應一個 SQLite Durable Object，管理 WebSocket、狀態及倒數。
+
+在已登入 Cloudflare 的環境從根目錄執行以下指令。換網域時同步修改 server/wrangler.toml 的 PAGES_ORIGIN，不加結尾斜線。
+
+```sh
+node build.mjs
+node server/test.mjs
+wrangler deploy --config server/wrangler.toml
+```
+
+已用兩個 Edge 分頁在正式網址完成建房、加入、重新整理接回、兩輪質疑、勝負結算、再戰及離桌。此測試使用平面後備模式，3D 臉部另以本機 WebGL 檢查。尚未以兩個實體網路測試。公開網址可供任何人建房，房號只限制入座。多人推廣前應設定流量限制並監控帳戶用量。
