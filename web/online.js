@@ -3,6 +3,8 @@ const duel=(()=>{
  const endpoint=SERVER_ORIGIN||(['liam652.com','latch-liam652-git.pages.dev'].includes(location.hostname)?'https://latch-duel.cloudflare-easeful573.workers.dev':'')
  const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
  const storage='latch.duel.v1'
+ const roomCode=/^[A-HJ-NP-Z2-9]{8}$/
+ let invitation=''
  const errors={FULL:'房間已滿（4 人）',STARTED:'對戰已開始，請等下一桌',NOT_FOUND:'找不到房間，請確認房號',EXPIRED:'座位已失效',
    NAME:'請使用 1–12 字的中英文、數字、空格或底線',EXISTS:'房號已使用，請重新建房',
    TURN:'請等對方出手',STALE:'桌況已更新',WAIT:'等待全員就緒',ILLEGAL:'請提高喊點',BUSY:'連線繁忙'}
@@ -12,11 +14,48 @@ const duel=(()=>{
    try{if(session)sessionStorage.setItem(storage,JSON.stringify(session));else sessionStorage.removeItem(storage)}catch{}
  }
  function notify(s){$('#network').textContent=s}
+ function clearInvitation(){
+   const url=new URL(location.href)
+   if(url.searchParams.has('room')){
+     url.searchParams.delete('room')
+     window.history.replaceState(window.history.state,'',url)
+   }
+   invitation=''
+   $('#lobbyTitle').textContent='私人牌桌 · 2–4 人'
+ }
+ function inviteURL(){
+   const url=new URL('/',location.origin)
+   url.searchParams.set('room',session.code)
+   return url.href
+ }
+ async function shareInvitation(native){
+   if(state?.phase!=='Lobby'||state.names.length>=4)return
+   const url=inviteURL(),current=session
+   $('#linkFallback').hidden=true
+   if(native){
+     try{await navigator.share({title:'LATCH · 吹牛骰子',text:'來我的牌桌玩吹牛骰子！',url});return}
+     catch(e){if(e.name==='AbortError'||session!==current)return}
+   }
+   try{
+     await navigator.clipboard.writeText(url)
+     if(session===current)notify('已複製邀請連結，貼給朋友即可加入')
+   }catch{
+     if(session!==current||$('#inviteActions').hidden)return
+     const input=$('#linkFallback')
+     input.value=url;input.hidden=false;input.focus();input.select()
+     notify('請手動複製上方邀請連結')
+   }
+ }
  function show(){
    if(!$('#lobby').open)$('#lobby').showModal()
  }
  function entry(text=''){
    $('#entry').hidden=false;$('#waiting').hidden=true
+   $('#lobbyTitle').textContent=invitation?'朋友的邀請':'私人牌桌 · 2–4 人'
+   $('#invited').hidden=$('#otherRoom').hidden=!invitation
+   $('#inviteCode').textContent=invitation
+   $('#manual').hidden=!!invitation
+   $('#join').classList.toggle('gold',!!invitation)
    $('#create').disabled=$('#join').disabled=false
    $('#back').textContent='返回單人';notify(text)
  }
@@ -27,6 +66,8 @@ const duel=(()=>{
    $('#members').replaceChildren()
    const size=state.names.length
    const waiting=state.phase==='Lobby'
+   $('#inviteActions').hidden=!waiting||size>=4||location.protocol==='file:'
+   if($('#inviteActions').hidden)$('#linkFallback').hidden=true
    for(let i=0;i<(waiting?4:size);i++){
      const row=document.createElement('p')
      row.textContent=(i?'座位 '+(i+1)+'　':'房主　')+(state.names[i]??'空位')+(state.self===i?'（你）':'')+
@@ -42,7 +83,7 @@ const duel=(()=>{
    $('#returnTable').hidden=waiting
    if($('#ready').hidden)return notify('對戰倒數仍在繼續，離桌後無法接回')
    $('#ready').disabled=pending||!all||(host&&!canStart)
-   notify(!all?'有玩家離線，等待重連':size<2?'分享上方房號，至少兩人即可開局':
+   notify(!all?'有玩家離線，等待重連':size<2?'分享邀請連結或房號，至少兩人即可開局':
      canStart?'全員就緒，等待房主開始':'已入座 '+size+' / 4 · 來賓已準備 '+ready+' / '+(size-1))
  }
  function open(){
@@ -56,6 +97,8 @@ const duel=(()=>{
  }
  function stop(text=''){
    clearTimeout(retry)
+   $('#linkFallback').hidden=true
+   if(!text)clearInvitation()
    if(ws){const old=ws;ws=null;old.close()}
    state=session=null;pending=false;attempts=0;store()
    $('#multiplayer').textContent='多人連線'
@@ -109,6 +152,7 @@ const duel=(()=>{
  function apply(s){
    if(s.phase==='Closed'){stop('房間已關閉');return}
    if(state&&s.rev<state.rev)return
+   if(invitation)clearInvitation()
    const prev=state;state=s;pending=false;attempts=0
    deadline=performance.now()+s.deadline-s.now
    store()
@@ -143,6 +187,7 @@ const duel=(()=>{
      clearTimeout(watchdog)
      const msg=JSON.parse(e.data)
      if(msg.type==='state')apply(msg)
+     else if(invitation&&msg.error==='NOT_FOUND')stop('找不到房間，邀請可能已失效，請向朋友索取新連結')
      else if(!state||['EXPIRED','INVALID'].includes(msg.error))stop(errors[msg.error]||'請重新加入房間')
      else notify(errors[msg.error]||'請稍後再試')
    }
@@ -160,8 +205,8 @@ const duel=(()=>{
  function enter(type){
    const name=$('#nickname').value.trim()
    if(!/^[\p{L}\p{N} _-]{1,12}$/u.test(name))return notify(errors.NAME)
-   const code=type==='create'?Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>alphabet[v%32]).join(''):$('#code').value.trim().toUpperCase()
-   if(!/^[A-HJ-NP-Z2-9]{8}$/.test(code))return notify('請輸入八碼房號')
+   const code=type==='create'?Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>alphabet[v%32]).join(''):invitation||$('#code').value.trim().toUpperCase()
+   if(!roomCode.test(code))return notify('請輸入八碼房號')
    session={code,name,token:id()}
    $('#create').disabled=$('#join').disabled=true;notify('正在連線…')
    connect(type)
@@ -169,6 +214,16 @@ const duel=(()=>{
  function init(){
    $('#multiplayer').disabled=false;$('#multiplayer').onclick=open
    $('#create').onclick=()=>enter('create');$('#join').onclick=()=>enter('join')
+   $('#inviteLink').onclick=()=>shareInvitation(false)
+   $('#shareLink').hidden=typeof navigator.share!=='function'
+   $('#shareLink').onclick=()=>shareInvitation(true)
+   $('#otherRoom').onclick=()=>{
+     if(session)return
+     clearInvitation();entry();$('#code').focus()
+   }
+   $('#nickname').onkeydown=e=>{
+     if(invitation&&e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#join').click()}
+   }
    $('#copy').onclick=async()=>{
      try{await navigator.clipboard.writeText(session.code);notify('已複製房號')}
      catch{const r=document.createRange();r.selectNodeContents($('#copy'));getSelection().removeAllRanges();getSelection().addRange(r);notify('已選取房號，可手動複製')}
@@ -180,8 +235,22 @@ const duel=(()=>{
      if(state&&ws?.readyState===1)ws.send(JSON.stringify({type:'leave',rev:state.rev}))
      stop()
    }
-   $('#lobby').oncancel=e=>{if(session&&(!state||state.phase==='Lobby'))e.preventDefault()}
+   $('#lobby').oncancel=e=>{
+     if(session&&(!state||state.phase==='Lobby'))e.preventDefault()
+     else if(invitation)clearInvitation()
+   }
    setInterval(clock,250)
+   const codes=new URL(location.href).searchParams.getAll('room')
+   if(codes.length&&location.protocol!=='file:'){
+     const code=codes[0].trim().toUpperCase()
+     if(codes.length===1&&roomCode.test(code)){
+       invitation=code
+       entry();show();$('#nickname').focus()
+     }else{
+       clearInvitation();entry('邀請連結格式錯誤，請向朋友索取新連結');show()
+     }
+     return
+   }
    try{session=JSON.parse(sessionStorage.getItem(storage))}catch{}
    if(session&&(endpoint||location.protocol!=='file:'))connect('resume')
  }

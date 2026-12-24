@@ -8,6 +8,12 @@
 #lobby .line{margin:10px 0}
 #code{text-transform:uppercase;letter-spacing:3px}
 #copy{color:#ffdb98;font:bold 26px monospace;letter-spacing:5px;user-select:text}
+#inviteActions{display:flex;gap:8px}
+#inviteActions button{color:#ffdda4;border-color:#b99660}
+#invited{margin:10px 0 18px;color:#e0c99e}
+#inviteCode{display:block;font:bold 25px monospace;letter-spacing:4px;color:#ffdb98;margin:6px}
+#otherRoom{background:transparent;border-color:transparent;color:#e0c99e}
+#lobby #linkFallback{font:14px monospace}
 #members p{border-bottom:1px solid #dbc49d33;text-align:left;padding:7px 0;margin:4px}
 #network{font-size:14px;color:#ffda97;min-height:1.6em;margin:8px auto}
 #back{background:transparent}

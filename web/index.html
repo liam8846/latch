@@ -27,16 +27,25 @@
 </main>
 <dialog id="lobby">
 <div class="line">LATCH</div>
-<h2>私人牌桌 · 2–4 人</h2>
+<h2 id="lobbyTitle">私人牌桌 · 2–4 人</h2>
 <div id="entry">
-<label>暱稱<input id="nickname" maxlength="12" placeholder="輸入暱稱" autocomplete="off"></label>
+<div id="invited" hidden>受邀加入牌桌 <b id="inviteCode"></b></div>
+<label>暱稱<input id="nickname" maxlength="12" placeholder="輸入暱稱" autocomplete="off" enterkeyhint="go"></label>
+<div id="manual">
 <button class="gold" id="create">建立房間</button>
 <div class="line">或</div>
 <label>房號<input id="code" maxlength="8" placeholder="八碼房號" autocomplete="off"></label>
+</div>
 <button id="join">加入房間</button>
+<button id="otherRoom" hidden>改用其他房號</button>
 </div>
 <div id="waiting" hidden>
 <div class="line">房號</div><button id="copy" title="複製房號"></button>
+<div id="inviteActions" hidden>
+<button id="inviteLink">複製邀請連結</button>
+<button id="shareLink" hidden>分享邀請</button>
+</div>
+<input id="linkFallback" aria-label="邀請連結，可手動複製" readonly hidden>
 <div id="members" aria-live="polite"></div>
 <button id="ready" class="gold"></button>
 <button id="clearOffline" hidden>移除離線座位，返回大廳</button>
