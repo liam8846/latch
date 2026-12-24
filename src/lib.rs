@@ -83,30 +83,45 @@ impl Match {
         game.roll();
         game
     }
-    /// Restore an active two-seat hand from authoritative room data.
-    /// Empty seats never act or count towards the winner.
-    pub fn duel(dice: &[u8], losses: &[u8], turn: usize, count: u8, face: u8) -> Option<Self> {
-        if dice.len() != 10
+    /// Restore a live table from five dice per surviving seat in seating order.
+    /// Invalid loss markers, eliminated actors and impossible bids return None.
+    pub fn table(dice: &[u8], losses: &[u8], turn: usize, count: u8, face: u8) -> Option<Self> {
+        let alive = losses.iter().filter(|&&loss| loss < 2).count();
+        if !(2..=4).contains(&losses.len())
+            || alive < 2
+            || dice.len() != alive * 5
             || !dice.iter().all(|d| (1..=6).contains(d))
-            || losses.len() != 2
-            || losses.iter().any(|&n| n >= 2)
-            || turn > 1
-            || count > 10
+            || losses.iter().any(|&n| n > 2)
+            || turn >= losses.len()
+            || losses[turn] == 2
+            || usize::from(count) > dice.len()
             || face > 6
             || (count == 0) != (face == 0)
         {
             return None;
         }
+        let mut marks = [2; 4];
+        marks[..losses.len()].copy_from_slice(losses);
+        let mut hands = dice.as_chunks::<5>().0.iter();
+        let previous = (1..4)
+            .map(|step| (turn + 4 - step) % 4)
+            .find(|&i| marks[i] < 2)?;
         Some(Self {
             rng: Rng(1),
             mind: Rng(1),
-            hands: [dice[..5].to_vec(), dice[5..].to_vec(), vec![], vec![]],
-            losses: [losses[0], losses[1], 2, 2],
+            hands: std::array::from_fn(|i| {
+                if marks[i] < 2 {
+                    hands.next().map_or_else(Vec::new, |h| h.to_vec())
+                } else {
+                    vec![]
+                }
+            }),
+            losses: marks,
             turn,
             bid: Bid {
                 count,
                 face,
-                seat: 1 - turn,
+                seat: previous,
             },
             loser: None,
             actual: 0,

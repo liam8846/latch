@@ -8,7 +8,8 @@ export default {
     const path=route.exec(new URL(request.url).pathname)
     if(!path||request.method!=='GET'||request.headers.get('Upgrade')?.toLowerCase()!=='websocket')
       return new Response(null,{status:404})
-    if(!env.PAGES_ORIGIN||request.headers.get('Origin')!==env.PAGES_ORIGIN)
+    const origin=request.headers.get('Origin')
+    if(!origin||(origin!==env.PAGES_ORIGIN&&origin!=='https://latch-liam652-git.pages.dev'&&origin!==new URL(request.url).origin))
       return new Response(null,{status:403})
     return env.ROOMS.get(env.ROOMS.idFromName(path[1])).fetch(request)
   }
@@ -28,10 +29,12 @@ export class DiceRoom {
     return new Response(null,{status:101,webSocket:client})
   }
   clients(){
-    const seats=[null,null]
+    const seats=this.room?.players.map(()=>null)??[]
     for(const socket of this.ctx.getWebSockets()){
       const a=socket.deserializeAttachment()
-      if(socket.readyState===1&&a?.seat!=null)seats[a.seat]=socket
+      if(socket.readyState!==1||a?.seat==null)continue
+      const i=a.hash?this.room?.players.findIndex(p=>p.hash===a.hash):a.seat
+      if(i>=0&&i<seats.length)seats[i]=socket
     }
     return seats
   }
@@ -80,20 +83,22 @@ export class DiceRoom {
       this.room=entry.room
       const old=this.clients()[entry.seat]
       if(old){old.serializeAttachment(null);old.close(4001,'Replaced')}
-      ws.serializeAttachment({seat:entry.seat})
+      ws.serializeAttachment({seat:entry.seat,hash})
       tick(this.room,Date.now())
     }else{
-      if(!this.room||this.clients()[a.seat]!==ws)return
+      if(!this.room)return
+      const seat=this.clients().indexOf(ws)
+      if(seat<0||this.room.players[seat].left)return ws.close(1008)
       const now=Date.now()
       if(!a.last||now-a.last>=1000){a.last=now;a.burst=0}
       if(++a.burst>20)return reject('INVALID')
       ws.serializeAttachment(a)
       if(!tick(this.room,now)){
         const online=this.clients().map(Boolean)
-        const error=act(this.room,a.seat,msg,now,online)
+        const error=act(this.room,seat,msg,now,online)
         if(error){
           ws.send(JSON.stringify({type:'error',error}))
-          ws.send(JSON.stringify(view(this.room,a.seat,online,now)))
+          ws.send(JSON.stringify(view(this.room,seat,online,now)))
           return
         }
       }

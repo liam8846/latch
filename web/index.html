@@ -8,7 +8,7 @@
 <header>
 <svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 2 37 12V29L20 38 3 29V12ZM3 12 20 21 37 12M20 21V38"/><g fill="currentColor"><circle cx="20" cy="11" r="2"/><circle cx="9" cy="21" r="1.4"/><circle cx="15" cy="28" r="1.4"/><circle cx="25" cy="28" r="1.4"/><circle cx="32" cy="20" r="1.4"/><circle cx="28.5" cy="24" r="1.4"/></g></svg>
 <b>LATCH</b><span>吹牛骰子</span>
-<button id="multiplayer" disabled>雙人連線</button>
+<button id="multiplayer" disabled>多人連線</button>
 <button id="sfx" aria-pressed="false" title="開關動作音效和酒館環境音">音效 關</button><button id="music" aria-pressed="false">♫ 音樂</button><button id="help">ⓘ 規則</button><button id="reset">↻ 重開</button>
 </header>
 <main>
@@ -27,7 +27,7 @@
 </main>
 <dialog id="lobby">
 <div class="line">LATCH</div>
-<h2>雙人私人桌</h2>
+<h2>私人牌桌 · 2–4 人</h2>
 <div id="entry">
 <label>暱稱<input id="nickname" maxlength="12" placeholder="輸入暱稱" autocomplete="off"></label>
 <button class="gold" id="create">建立房間</button>
@@ -37,8 +37,9 @@
 </div>
 <div id="waiting" hidden>
 <div class="line">房號</div><button id="copy" title="複製房號"></button>
-<div id="members"></div>
+<div id="members" aria-live="polite"></div>
 <button id="ready" class="gold"></button>
+<button id="clearOffline" hidden>移除離線座位，返回大廳</button>
 <button id="returnTable" hidden>回到牌桌</button>
 </div>
 <p id="network" role="status"></p>
@@ -46,8 +47,8 @@
 </dialog>
 <dialog id="rules">
 <div class="line">LATCH</div><h2>吹牛骰子</h2>
-<p>單人桌有三位電腦對手，雙人桌有一位真人對手。每人每輪重新擲五顆骰子，只有你看得到自己的點數。<em>1 點不算萬用。</em></p>
-<p>雙人桌首手有 33 秒，之後每手 30 秒，逾時輸掉該輪。開骰後 6 秒自動繼續。離開牌桌會關閉房間。</p>
+<p>單人桌有三位電腦對手，多人桌由 2～4 位真人依入座順序輪流喊點。每人每輪重新擲五顆骰子，只有你看得到自己的點數。<em>1 點不算萬用。</em></p>
+<p>多人桌首手有 33 秒，之後每手 30 秒，逾時輸掉該輪。開骰後 6 秒自動繼續。出局後可以觀戰。主動離桌後自動逾時，其他人繼續對戰。</p>
 <p><em>喊點</em>　猜全桌至少有幾顆相同點數。例如「三顆 4 點」。你可以虛張聲勢。</p>
 <p><em>加碼</em>　同數量必須提高點數，或增加數量後改喊任意點數。例如「三顆 5 點」或「四顆 2 點」。</p>
 <p><em>質疑</em>　揭開所有骰子。若實際數量達到喊點，質疑者輸，否則喊點者輸。</p>

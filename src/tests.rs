@@ -2,7 +2,7 @@ use super::*;
 #[test]
 fn duel_views_and_settlement() {
     let dice = [1, 2, 3, 4, 5, 6, 6, 4, 2, 1];
-    let mut m = Match::duel(&dice, &[0, 1], 1, 0, 0).unwrap();
+    let mut m = Match::table(&dice, &[0, 1], 1, 0, 0).unwrap();
     assert_eq!(m.visible_dice(1, 0), [0; 5]);
     assert_eq!(m.visible_dice(0, 1), [0; 5]);
     assert_eq!(m.visible_dice(1, 1), dice[5..]);
@@ -11,13 +11,13 @@ fn duel_views_and_settlement() {
     assert!(m.challenge());
     assert_eq!(m.loser(), 0);
     assert_eq!(m.visible_dice(1, 0), dice[..5]);
-    let mut m = Match::duel(&dice, &[1, 1], 0, 3, 6).unwrap();
+    let mut m = Match::table(&dice, &[1, 1], 0, 3, 6).unwrap();
     assert!(m.challenge());
     assert_eq!(m.winner(), 0);
-    let mut m = Match::duel(&dice, &[1, 1], 1, 0, 0).unwrap();
+    let mut m = Match::table(&dice, &[1, 1], 1, 0, 0).unwrap();
     assert!(m.forfeit() && !m.forfeit());
     assert_eq!(m.winner(), 0);
-    assert!(Match::duel(&[0; 10], &[0, 0], 0, 0, 0).is_none());
+    assert!(Match::table(&[0; 10], &[0, 0], 0, 0, 0).is_none());
 }
 #[test]
 fn bids_and_privacy() {
@@ -81,4 +81,19 @@ fn reproducible_complete_games() {
         }
         assert!(a.winner() >= 0);
     }
+}
+
+#[test]
+fn clockwise_after_elimination() {
+    let mut m = Match::table(&[2; 15], &[0, 2, 1, 0], 0, 0, 0).unwrap();
+    assert!(m.raise(15, 3));
+    assert_eq!(m.turn(), 2);
+    assert!(m.challenge());
+    assert_eq!(m.loser(), 0);
+    let mut m = Match::table(&[1; 10], &[2, 1, 2, 0], 3, 1, 2).unwrap();
+    assert_eq!(m.bidder(), 1);
+    assert!(m.challenge());
+    assert_eq!(m.winner(), 3);
+    assert!(Match::table(&[3; 10], &[0, 2, 1], 1, 0, 0).is_none());
+    assert!(Match::table(&[3; 15], &[0, 2, 1], 0, 0, 0).is_none());
 }

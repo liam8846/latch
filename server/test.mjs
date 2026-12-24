@@ -9,7 +9,7 @@ assert.equal(parse('['),null)
 assert.equal(hello({type:'create',token:'bad'}),false)
 const {room:r}=enter(null,{type:'create',name:'甲'},'first',0)
 assert.equal(enter(r,{type:'join',name:'乙'},'second',0).seat,1)
-assert.equal(enter(r,{type:'join',name:'丙'},'third',0),'FULL')
+assert.equal(act(r,0,{type:'start',rev:r.rev},0,[true,false]),'WAIT')
 assert.equal(enter(r,{type:'resume'},'third',0),'EXPIRED')
 const send=(seat,type,data={})=>act(r,seat,{rev:r.rev,type,...data},10,both)
 assert.equal(send(0,'start'),'WAIT')
@@ -43,6 +43,53 @@ send(1,'ready');send(0,'start')
 assert.deepEqual(r.losses,[0,0])
 assert.equal(r.round,1)
 send(1,'leave')
+assert.equal(r.players[1].left,true)
+send(0,'leave')
 assert.equal(r.phase,'Closed')
 console.log('Room validation, private views, challenge, reconnect, timeout, rematch and leave passed.')
 
+
+for(const size of [2,3,4]){
+ const {room}=enter(null,{type:'create',name:'P0'},'0',0)
+ const online=Array(size).fill(true)
+ const action=(i,type,args={})=>act(room,i,{type,rev:room.rev,...args},10,online)
+ assert.equal(action(0,'start'),'WAIT')
+ for(let i=1;i<size;i++)assert.equal(enter(room,{type:'join',name:'P'+i},String(i),0).seat,i)
+ if(size===4)assert.equal(enter(room,{type:'join',name:'P4'},'4',0),'FULL')
+ const readyRev=room.rev
+ for(let i=1;i<size;i++){
+   assert.equal(action(0,'start'),'WAIT')
+   assert.equal(action(i,'ready',{rev:readyRev,phase:'Lobby',round:0,value:true}),undefined)
+ }
+ assert.equal(action(0,'start'),undefined)
+ assert.equal(enter(room,{type:'join',name:'new'},'new',1),'STARTED')
+ const first=room.turn
+ for(let i=0;i<size-1;i++){
+   const bidder=(first+i)%size
+   for(let loss=1;loss<=2;loss++){
+     const total=5*(size-i)
+     assert.equal(room.dice.length,total)
+     assert.equal(room.turn,bidder)
+     for(let j=0;j<size;j++){
+       const state=view(room,j,online,10)
+       assert.equal(state.mine.length,room.losses[j]===2?0:5)
+       assert.equal(state.hands,undefined)
+       assert.equal(enter(room,{type:'resume'},String(j),10).seat,j)
+     }
+     assert.equal(action(bidder,'raise',{count:total+1,face:2}),'ILLEGAL')
+     assert.equal(action(bidder,'raise',{count:total,face:1+room.dice[0]%6}),undefined)
+     assert.equal(action(room.turn,'challenge'),undefined)
+     assert.equal(room.losses[bidder],loss)
+     assert.equal(room.result.loser,bidder)
+     assert.deepEqual(view(room,bidder,online,10).hands.flat(),room.dice)
+     tick(room,room.deadline)
+   }
+ }
+ assert.equal(room.phase,'Finished')
+ assert.equal(room.result.winner,(first+size-1)%size)
+ for(let i=1;i<size;i++)action(i,'ready')
+ action(0,'start')
+ assert.deepEqual(room.losses,Array(size).fill(0))
+ assert.equal(room.dice.length,size*5)
+ console.log(size+' seats passed')
+}

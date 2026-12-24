@@ -23,10 +23,11 @@ server.on('upgrade',(req,socket,head)=>{
   hub.handleUpgrade(req,socket,head,ws=>connect(ws,path[1]))
 })
 setInterval(()=>limits.clear(),60000).unref()
-function online(t){return t.clients.map(c=>c?.readyState===1)}
+function online(t){return t.room.players.map(p=>t.clients.get(p.hash)?.readyState===1)}
 function publish(t){
   const presence=online(t)
-  t.clients.forEach((c,i)=>{
+  t.room.players.forEach(({hash},i)=>{
+    const c=t.clients.get(hash)
     if(!presence[i])return
     if(c.bufferedAmount>65536){c.terminate();return}
     c.send(JSON.stringify(view(t.room,i,presence,Date.now())))
@@ -42,7 +43,7 @@ setInterval(()=>{
   }
 },250).unref()
 function connect(ws,code){
-  let t,seat,checking=false,burst=0,last=Date.now()
+  let t,hash,checking=false,burst=0,last=Date.now()
   const timeout=setTimeout(()=>ws.close(1008),5000)
   function fail(error,close=false){
     ws.send(JSON.stringify({type:'error',error}))
@@ -56,22 +57,22 @@ function connect(ws,code){
     if(!t){
       if(checking||!hello(msg))return fail('INVALID',true)
       checking=true
-      const hash=await digest(msg.token)
+      hash=await digest(msg.token)
       if(ws.readyState!==1)return
       const existing=rooms.get(code)
       if(!existing&&rooms.size>=512)return fail('BUSY',true)
       const entry=enter(existing?.room,msg,hash,Date.now())
       if(typeof entry==='string')return fail(entry,true)
       clearTimeout(timeout)
-      t=existing??{room:entry.room,clients:[null,null],code}
+      t=existing??{room:entry.room,clients:new Map(),code}
       rooms.set(code,t)
-      seat=entry.seat
-      const old=t.clients[seat]
-      t.clients[seat]=ws;t.emptySince=0
+      const old=t.clients.get(hash)
+      t.clients.set(hash,ws);t.emptySince=0
       old?.close(4001,'Replaced')
       tick(t.room,Date.now())
     }else{
-      if(t.clients[seat]!==ws)return
+      const seat=t.room.players.findIndex(p=>p.hash===hash&&!p.left)
+      if(seat<0||t.clients.get(hash)!==ws)return ws.close(1008)
       const now=Date.now()
       if(!tick(t.room,now)){
         const error=act(t.room,seat,msg,now,online(t))
@@ -82,8 +83,8 @@ function connect(ws,code){
   })
   ws.on('close',()=>{
     clearTimeout(timeout)
-    if(!t||t.clients[seat]!==ws)return
-    t.clients[seat]=null
+    if(!t||t.clients.get(hash)!==ws)return
+    t.clients.delete(hash)
     if(!online(t).some(Boolean))t.emptySince=Date.now()
     if(t.room.phase!=='Closed')publish(t)
   })
