@@ -132,6 +132,8 @@ export class DiceRoom {
     else this.schedule()
   }
   webSocketClose(ws){
+    // 相容日期早於 2026-04-07，主動回覆關閉訊框，避免用戶端等待逾時。
+    if(ws.readyState===2)ws.close(1000)
     ws.serializeAttachment(null)
     if(this.room)this.publish()
   }
